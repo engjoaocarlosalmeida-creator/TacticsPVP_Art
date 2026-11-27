@@ -1,0 +1,16 @@
+{
+  "character": "Char_Lutador_F",
+  "class": "Lutador",
+  "gender": "F",
+  "resolution": [
+    1728,
+    896
+  ],
+  "files": {
+    "concept_full": "Concept_Full_Lutador_F.png",
+    "front_rgba": "01_Front_Lutador_F.png",
+    "side_rgba": "02_Side_Lutador_F.png",
+    "back_rgba": "03_Back_Lutador_F.png",
+    "prompt_3d": "prompt_3d.txt"
+  }
+}

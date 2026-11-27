@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.bak
+
+# IA
+AI/venv/
+AI/hf_cache/
+AI/hy3dgen_cache/
+AI/Outputs/
+
+# ComfyUI
+AI/ComfyUI/models/
+AI/ComfyUI/output/
+AI/ComfyUI/temp/
+AI/ComfyUI/.git/
+AI/ComfyUI/__pycache__/
+
+# Obsoleto
+_obsoletos/
+
+# Windows
+Thumbs.db
+desktop.ini

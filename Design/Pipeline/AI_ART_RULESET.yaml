@@ -1,0 +1,236 @@
+AI_ART_RULESET:
+
+PIPELINE_PRIORITY:
+  Workflow_Structure_Immutable: True
+  Modify_Parameters_Only_For_Production: True
+  Allow_Structure_Modification_On_Technical_Error: True
+  Clean_Base_Assets_No_Baked_VFX: True
+  Unarmed_Characters_For_Dynamic_Godot_Weapons: True
+
+STYLE:
+  Stylization: 70
+  Realism: 50
+  Photorealism_Max: 20
+  Caricature_Max: 25
+
+WORLD:
+  Atmosphere: Dark_And_Ancient
+  Ancient: Required
+  Living: Required
+  Mysterious: Required
+  Explorable: Required
+  Beyond_Frame: Required
+  Sense_of_History: Required
+  Sense_of_Scale: Required
+
+VISUAL_HIERARCHY:
+  Arena: 1
+  Character: 2
+  VFX: 3
+
+READABILITY:
+  Class_Priority: Maximum
+  Race_Priority: Secondary
+  Equipment_Priority: Tertiary
+  Recognition_Time_Max: 2s
+  Silhouette_Test: Required
+
+SHAPE_LANGUAGE:
+  Dominant_Shapes:
+    - Circle
+    - Square
+    - Triangle
+  Complex_Shape_Count_Max: 2
+  Archetype_Mapping:
+    Tank: Square_Massive_Grounded
+    Assassin: Triangle_Angular_Dynamic
+    Arcanist_And_Support: Circle_Astral_Perfect_Symmetry
+
+DETAIL:
+  Large_Shapes: 70%
+  Medium_Shapes: 20%
+  Small_Details: 10%
+  Visual_Noise: Low
+  Ornament_Budget: Controlled
+  Vertical_Value_Gradient: Darker_Grounded_Boots_Brighter_Face_Shoulders
+  Color_Blocking_Style: Clean_Painterly_Cel_Shaded_Soft_Edge_Highlights
+
+COLOR_SYSTEM:
+  Base_Temperature: Dark_Cold_Ancient
+  Rainbow_Effect: Forbidden
+  Ratio:
+    Dominant_Neutral: 60%
+    Secondary_Class_Material: 30%
+    Accent_Detail: 10%
+  Dynamic_Team_Paint_Zones:
+    Min_Zones_Per_Class: 2
+    Max_Zones_Per_Class: 3
+    Base_Texture_Tone: Neutral_Light_Desaturated_For_Godot_Masking
+    Runtime_Saturation_Override_Allowed: True
+    Runtime_Saturation_Max: 80%
+
+SATURATION:
+  Average: 45%
+  Min: 30%
+  Max: 65%
+  Neon: Forbidden
+
+VALUES:
+  Dark: 35%
+  Mid: 50%
+  Light: 15%
+
+CONTRAST:
+  Arena: Low
+  Characters: Medium
+  Heroes: High
+  Primordials: High
+
+LIGHTING:
+  Primary_Source: 1
+  Secondary_Source_Max: 1
+  Accent_Source_Max: 1
+  Total_Max_Sources: 3
+  Shadow_Occupancy_Target: 40-50%
+  Shadow_Occupancy_Min: 30%
+  Highlight_Density: Low
+  Studio_3D_Conversion_Mode: Muted_Dusty_Magenta_Background_9E6B8E_Unlit_Albedo_Driven
+
+FORBIDDEN_LIGHTING:
+  - perfect_lighting
+  - global_glow
+  - bloom
+  - rim_light_everywhere
+  - micro_highlights
+  - overexposed_highlights
+  - god_rays_everywhere
+
+MATERIALS:
+  Primary:
+    - Stone
+    - Wood
+    - Fabric
+    - Leather
+    - Iron
+  Secondary:
+    - Bronze
+    - Silver
+    - Crystal
+  Rare:
+    - Gold
+    - Mythic_Materials
+
+SURFACE_STATE:
+  Used: 80%
+  Weathered: 20%
+  Factory_New: Forbidden
+
+CHARACTERS:
+  Function_Before_Identity: True
+  Function_Before_Backstory: True
+  Class_Before_Race: True
+
+RIGGING_AND_ASYMMETRY:
+  Mixamo_Skeleton_Base: Functional_A_Pose_Separated_Limbs
+  Narrative_Asymmetry_Allowed:
+    - Uneven_Arm_Proportions
+    - Undead_Missing_Parts
+    - Broken_Armor_And_Statues
+  Arcanist_Support_Exception: Strict_Symmetry_Required
+
+FACES:
+  Perfect_Symmetry: Forbidden
+  Minor_Imperfections: Required
+  Visible_Skin_Texture: Required
+  AI_Face: Forbidden
+  Beauty_Influencer_Face: Forbidden
+
+HAIR:
+  Obey_Gravity: Required
+  Contextual_Motion: Required
+  Constant_Floating_Hair: Forbidden
+
+MAGIC:
+  Readability: Mandatory
+  Terrain_Visibility: Mandatory
+  Unit_Visibility: Mandatory
+  Gameplay_First: Mandatory
+  Baked_Particles_In_2D_3D: Forbidden
+  Runtime_Execution: Godot_Shaders_And_VFX_Only
+
+MAGIC_VISUAL_LANGUAGE:
+  - Geometry
+  - Runes
+  - Circles
+  - Constellations
+  - Orbits
+  - Crystals
+  - Astronomical_Motifs
+
+VFX:
+  Common: Low
+  Elite: Medium
+  Heroic: High
+  Primordial: Maximum
+
+AWE:
+  Common_Assets: Low
+  Heroic_Assets: Medium
+  Primordials: Maximum
+
+CULTURAL_DESIGN:
+  Civilizations_Over_Monsters: True
+  Culture_Over_Creature: True
+  Good_vs_Evil_Visuals: Forbidden
+
+CAMERA:
+  Portrait: 85mm
+  Character: 50mm
+  Environment: 24-35mm
+
+FORBIDDEN_TOKENS:
+  - neon
+  - cyberpunk
+  - rgb_colors
+  - rainbow_palette
+  - hyper_saturated
+  - perfect_lighting
+  - ai_face
+  - instagram_face
+  - plastic
+  - chrome
+  - factory_new
+  - mobile_game
+  - gacha
+  - visual_clutter
+  - over_detailed
+  - ultra_detailed
+  - unreal_render
+  - octane_render
+
+QUALITY_CHECK:
+  - Class_Readable
+  - Silhouette_Readable
+  - Dynamic_Paint_Zones_Clean_2_To_3
+  - Arena_Readable
+  - Materials_Consistent
+  - Lighting_Natural
+  - World_Age_Visible
+  - Magic_Clean_For_Godot_VFX
+  - Scale_Present
+  - Mystery_Present
+  - Belongs_To_Same_World
+
+FAIL_IF:
+  - Looks_Like_Gacha
+  - Looks_Like_Mobile_Game
+  - Looks_Like_Cyberpunk
+  - Looks_Like_Instagram_Fantasy
+  - Looks_AI_Generated
+  - Visual_Hierarchy_Broken
+  - Missing_Dynamic_Team_Zones
+
+
+
+
+
