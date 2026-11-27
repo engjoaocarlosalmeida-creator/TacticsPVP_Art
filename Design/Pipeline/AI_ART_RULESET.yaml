@@ -138,6 +138,17 @@ RIGGING_AND_ASYMMETRY:
     - Broken_Armor_And_Statues
   Arcanist_Support_Exception: Strict_Symmetry_Required
 
+CHARACTER_GENERATION_RULES:
+  proportions:
+    head_count: 5
+    style: "Anime/Stylized"
+  views:
+    - "Front"
+    - "90_Degree_Side"
+    - "Back"
+  hand_style: "Mitten"
+  background_color: "#9E6B8E"
+
 FACES:
   Perfect_Symmetry: Forbidden
   Minor_Imperfections: Required
@@ -229,8 +240,3 @@ FAIL_IF:
   - Looks_AI_Generated
   - Visual_Hierarchy_Broken
   - Missing_Dynamic_Team_Zones
-
-
-
-
-
