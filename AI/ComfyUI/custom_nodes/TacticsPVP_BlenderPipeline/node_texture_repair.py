@@ -7,7 +7,7 @@ class TacticsFaceTextureRepair:
         return {
             "required": {
                 "glb_path": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\textured_mesh_autofix.glb"}),
-                "concept_sheet_path": ("STRING", {"default": r"J:\TacticsPVP_Art\Characters\Concepts\Char_Base_Aprendiz_F.png"}),
+                "concept_sheet_path": ("STRING", {"default": r"J:\TacticsPVP_Art\Characters\03_WIP\Char_Base_Aprendiz_F.png"}),
                 "head_start_ratio": ("FLOAT", {"default": 0.785, "min": 0.60, "max": 0.88, "step": 0.01}),
                 "front_normal_min": ("FLOAT", {"default": 0.42, "min": 0.05, "max": 0.85, "step": 0.05}),
             }

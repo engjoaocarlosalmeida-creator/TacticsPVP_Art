@@ -1,6 +1,8 @@
 import os, sys, re, time, socket, subprocess, threading, webbrowser, py_compile
 import tkinter as tk
 from tkinter.scrolledtext import ScrolledText
+import pystray
+from PIL import Image, ImageDraw
 
 PYTHON_EXE = r"J:\TacticsPVP_Art\AI\venv\Scripts\python.exe"
 COMFY_DIR = r"J:\TacticsPVP_Art\AI\ComfyUI"
@@ -19,6 +21,7 @@ class ComfyLauncherApp:
         self.is_busy = False
         self.light_state = "off"
         self.last_log_ts = time.time()
+        self.tray_icon = None
 
         top = tk.Frame(root, bg="#27272a", pady=10, padx=12)
         top.pack(fill=tk.X)
@@ -50,8 +53,44 @@ class ComfyLauncherApp:
         self.log_box.configure(state=tk.DISABLED)
 
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
-        self.log("[Launcher] Pronto. Clique em 'Iniciar' para subir o servidor ComfyUI.\n")
+        self.root.bind("<Unmap>", self._on_minimize)
+        self.root.withdraw()
+        self._start_tray()
+        self.log("[Launcher] Pronto na bandeja do sistema.\n")
         self._tick()
+
+    def _build_tray_image(self, online=False):
+        img = Image.new("RGBA", (64, 64), (24, 24, 27, 255))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((2, 2, 61, 61), radius=12, fill=(24, 24, 27, 255), outline=(63, 63, 70, 255), width=2)
+        d.rectangle((16, 16, 48, 23), fill=(255, 255, 255, 255))
+        d.rectangle((28, 16, 36, 48), fill=(255, 255, 255, 255))
+        d.ellipse((43, 43, 57, 57), fill=((34, 197, 94, 255) if online else (161, 161, 170, 255)))
+        return img
+
+    def _start_tray(self):
+        menu = pystray.Menu(
+            pystray.MenuItem("Abrir Painel", lambda i, it: self.root.after(0, self.show_window), default=True),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem("Iniciar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_iniciar))),
+            pystray.MenuItem("Atualizar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_atualizar))),
+            pystray.MenuItem("Reiniciar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_reiniciar))),
+            pystray.MenuItem("Desconectar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_desconectar))),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem("Encerrar Launcher", lambda i, it: self.root.after(0, self.on_close)),
+        )
+        self.tray_icon = pystray.Icon("TacticsPVP_ComfyLauncher", self._build_tray_image(False), "ComfyUI Server - Tactics PVP", menu)
+        threading.Thread(target=self.tray_icon.run, daemon=True).start()
+
+    def show_window(self):
+        self.root.deiconify()
+        self.root.state("normal")
+        self.root.lift()
+        self.root.focus_force()
+
+    def _on_minimize(self, event):
+        if event.widget is self.root and self.root.state() == "iconic":
+            self.root.withdraw()
 
     def log(self, text):
         def _append():
@@ -78,6 +117,9 @@ class ComfyLauncherApp:
         self.root.after(2000, self._tick)
 
     def set_status(self, online):
+        if self.tray_icon:
+            try: self.tray_icon.icon = self._build_tray_image(online)
+            except Exception: pass
         self.is_online = online
         if not online: self.is_busy = False; self.set_light("off", "Servidor desligado")
         elif not self.is_busy: self.set_light("green", "Livre e pronto")
@@ -193,6 +235,9 @@ class ComfyLauncherApp:
         threading.Thread(target=_disc, daemon=True).start()
 
     def on_close(self):
+        if self.tray_icon:
+            try: self.tray_icon.stop()
+            except Exception: pass
         self._kill_existing()
         self.root.destroy()
 
@@ -200,6 +245,7 @@ if __name__ == "__main__":
     root = tk.Tk()
     app = ComfyLauncherApp(root)
     root.mainloop()
+
 
 
 

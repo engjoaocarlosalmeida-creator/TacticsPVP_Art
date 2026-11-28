@@ -26,9 +26,7 @@ obj.name = "Character_Mesh"
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 faces_before = len(obj.data.polygons)
 
-# Garantir que o personagem esteja 100% em pe no eixo Z (Z-up)
 pts0 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
-dx0 = max(v.x for v in pts0) - min(v.x for v in pts0)
 dy0 = max(v.y for v in pts0) - min(v.y for v in pts0)
 dz0 = max(v.z for v in pts0) - min(v.z for v in pts0)
 if dy0 > dz0 * 1.15:
@@ -78,15 +76,17 @@ bbox2 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
 obj.location = (-0.5 * (min(v.x for v in bbox2) + max(v.x for v in bbox2)), -0.5 * (min(v.y for v in bbox2) + max(v.y for v in bbox2)), -min(v.z for v in bbox2))
 bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
 
-if str(cfg.get("gender", "F")).upper() == "F":
-    H_w = float(cfg["target_height_m"])
-    for v in obj.data.vertices:
-        rz = v.co.z / max(H_w, 1e-4)
-        if 0.50 <= rz <= 0.68:
-            t = math.sin(((rz - 0.50) / 0.18) * math.pi)
-            v.co.x *= (1.0 - 0.10 * t)
-            v.co.y *= (1.0 - 0.08 * t)
-    obj.data.update()
+H_w = float(cfg["target_height_m"])
+jaw_vg = obj.vertex_groups.new(name="JawSmooth")
+jaw_idx = [v.index for v in obj.data.vertices if (0.76 * H_w <= v.co.z <= 0.84 * H_w) and (v.co.y < 0.01)]
+if jaw_idx:
+    jaw_vg.add(jaw_idx, 1.0, "REPLACE")
+    sm = obj.modifiers.new("SmoothJaw", "SMOOTH")
+    sm.vertex_group = jaw_vg.name
+    sm.factor = 0.35
+    sm.iterations = 2
+    bpy.ops.object.modifier_apply(modifier=sm.name)
+obj.vertex_groups.clear()
 
 faces_after = len(obj.data.polygons)
 final_pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
@@ -96,4 +96,3 @@ final_h = max(v.z for v in final_pts)
 
 bpy.ops.wm.obj_export(filepath=cfg["output_obj"], export_selected_objects=True, forward_axis="NEGATIVE_Y", up_axis="Z", export_materials=False)
 json.dump({"faces_before": faces_before, "faces_after": faces_after, "holes_filled": holes_filled, "w": float(final_w), "d": float(final_d), "h": float(final_h)}, open(cfg["report_json"], "w", encoding="utf-8"))
-

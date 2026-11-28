@@ -1,4 +1,4 @@
-import sys, json, bpy
+import sys, json, math, bpy
 from mathutils import Vector
 
 cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], "r", encoding="utf-8"))
@@ -10,8 +10,9 @@ master_blend = rf"J:\TacticsPVP_Art\Characters\02_Master_Rigs\MasterBody_{gender
 bpy.ops.wm.open_mainfile(filepath=master_blend)
 
 arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+base_mesh = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+
 arm.data.pose_position = 'REST'
-bpy.context.view_layer.update()
 if arm.animation_data:
     arm.animation_data.action = None
     for tr in arm.animation_data.nla_tracks:
@@ -22,7 +23,33 @@ for pb in arm.pose.bones:
     pb.rotation_euler = (0.0, 0.0, 0.0)
     pb.scale = (1.0, 1.0, 1.0)
 bpy.context.view_layer.update()
-base_mesh = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+
+arm_scale = float(arm.scale.x)
+if abs(arm_scale - 1.0) > 1e-4:
+    bpy.ops.object.select_all(action="DESELECT")
+    base_mesh.select_set(True)
+    bpy.context.view_layer.objects.active = base_mesh
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    bpy.ops.object.select_all(action="DESELECT")
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    for act in bpy.data.actions:
+        fcurves = list(act.fcurves) if (hasattr(act, "fcurves") and act.fcurves) else []
+        if not fcurves and hasattr(act, "layers"):
+            for lyr in act.layers:
+                for st in lyr.strips:
+                    for cb in st.channelbags:
+                        fcurves.extend(cb.fcurves)
+        for fc in fcurves:
+            if fc.data_path.endswith(".location"):
+                for kp in fc.keyframe_points:
+                    kp.co.y *= arm_scale
+                    kp.handle_left.y *= arm_scale
+                    kp.handle_right.y *= arm_scale
 
 before = set(bpy.data.objects)
 inp = cfg["input_mesh"]
@@ -33,9 +60,6 @@ else:
 
 imp_meshes = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
 imp_others = [o for o in bpy.data.objects if o not in before and o.type != "MESH"]
-if not imp_meshes:
-    raise RuntimeError("Nenhuma malha importada para rigging.")
-
 bpy.ops.object.select_all(action="DESELECT")
 for o in imp_meshes:
     o.select_set(True)
@@ -46,17 +70,32 @@ bpy.context.view_layer.objects.active = imp_meshes.__getitem__(0)
 if len(imp_meshes) > 1:
     bpy.ops.object.join()
 
-import math
 cm = bpy.context.view_layer.objects.active
 cm.name = "Character_Rigged_Mesh"
-cm.rotation_euler = (0.0, math.radians(180.0), 0.0)
-bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
-pts = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
-cur_h = max(max(v.z for v in pts) - min(v.z for v in pts), 1e-4)
-sf = float(cfg["target_height_m"]) / cur_h
-cm.scale = (sf, sf, sf)
+pts0 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+cur_h0 = max(max(v.z for v in pts0) - min(v.z for v in pts0), 1e-4)
+sf0 = float(cfg["target_height_m"]) / cur_h0
+cm.scale = (sf0, sf0, sf0)
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+
+pts1 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+cm.location = (-0.5 * (min(v.x for v in pts1) + max(v.x for v in pts1)), -0.5 * (min(v.y for v in pts1) + max(v.y for v in pts1)), -min(v.z for v in pts1))
+bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+
+H_chk = float(cfg["target_height_m"])
+top_xs = [abs(v.co.x) for v in cm.data.vertices if v.co.z > 0.85 * H_chk]
+bot_xs = [abs(v.co.x) for v in cm.data.vertices if v.co.z < 0.15 * H_chk]
+if (max(top_xs) if top_xs else 0.0) > (max(bot_xs) if bot_xs else 0.0) * 1.15:
+    cm.rotation_euler = (math.radians(180.0), 0.0, 0.0)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+
+pts_base = [base_mesh.matrix_world @ Vector(c) for c in base_mesh.bound_box]
+base_front_y = min(v.y for v in pts_base)
+pts_cm = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+if abs(max(v.y for v in pts_cm)) > abs(min(v.y for v in pts_cm)) * 1.15 and abs(base_front_y) > abs(max(v.y for v in pts_base)):
+    cm.rotation_euler = (0.0, 0.0, math.radians(180.0))
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
 pts2 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
 cm.location = (-0.5 * (min(v.x for v in pts2) + max(v.x for v in pts2)), -0.5 * (min(v.y for v in pts2) + max(v.y for v in pts2)), -min(v.z for v in pts2))
@@ -75,30 +114,47 @@ bpy.ops.object.modifier_apply(modifier=dt.name)
 
 H_lim = float(cfg["target_height_m"])
 head_vg = cm.vertex_groups.get("mixamorig:Head")
+h1_vg = cm.vertex_groups.get("Hair_01")
+h2_vg = cm.vertex_groups.get("Hair_02")
+h3_vg = cm.vertex_groups.get("Hair_03")
+
 if head_vg:
-    other_vgs = [vg for vg in cm.vertex_groups if vg.name != "mixamorig:Head"]
+    other_vgs = [vg for vg in cm.vertex_groups if vg.name not in ("mixamorig:Head", "Hair_01", "Hair_02", "Hair_03")]
     for v in cm.data.vertices:
-        is_head = v.co.z >= 0.78 * H_lim
-        is_ponytail = (v.co.z >= 0.56 * H_lim) and (v.co.y > 0.045 * H_lim) and (abs(v.co.x) < 0.14 * H_lim)
-        if is_head or is_ponytail:
+        rz = v.co.z / max(H_lim, 1e-4)
+        is_head = rz >= 0.785
+        is_long_hair = (0.50 <= rz < 0.86) and (v.co.y > 0.045 * H_lim) and (abs(v.co.x) < 0.13 * H_lim)
+        if is_head or is_long_hair:
             for vg in other_vgs:
                 vg.remove([v.index])
-            head_vg.add([v.index], 1.0, "REPLACE")
-
-bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
-bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.45, repeat=3)
-bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
-bpy.ops.object.mode_set(mode="OBJECT")
+            if is_long_hair and h1_vg and h2_vg and h3_vg and rz < 0.82:
+                t_hair = max(0.0, min(1.0, (0.82 - rz) / 0.30))
+                w_head = max(0.0, 1.0 - t_hair * 2.4)
+                w_h1 = max(0.0, 1.0 - abs(t_hair - 0.30) * 3.0)
+                w_h2 = max(0.0, 1.0 - abs(t_hair - 0.65) * 3.0)
+                w_h3 = max(0.0, (t_hair - 0.55) * 2.2)
+                tot = max(w_head + w_h1 + w_h2 + w_h3, 1e-5)
+                head_vg.add([v.index], w_head / tot, "REPLACE")
+                h1_vg.add([v.index], w_h1 / tot, "REPLACE")
+                h2_vg.add([v.index], w_h2 / tot, "REPLACE")
+                h3_vg.add([v.index], w_h3 / tot, "REPLACE")
+            else:
+                head_vg.add([v.index], 1.0, "REPLACE")
 
 arm_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Shoulder", "Arm", "Hand"))]
 torso_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Hips", "Spine", "UpLeg", "Leg"))]
 for v in cm.data.vertices:
     rz = v.co.z / max(H_lim, 1e-4)
     if 0.35 <= rz <= 0.78:
-        if abs(v.co.x) < 0.135 * H_lim:
+        if abs(v.co.x) < 0.130 * H_lim:
             for vg in arm_vgs: vg.remove([v.index])
         else:
             for vg in torso_vgs: vg.remove([v.index])
+
+bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+bpy.ops.object.mode_set(mode="OBJECT")
 
 cm.parent = arm
 amod = cm.modifiers.new(name="Armature", type="ARMATURE")
@@ -108,22 +164,32 @@ bpy.data.objects.remove(base_mesh, do_unlink=True)
 for o in imp_others:
     bpy.data.objects.remove(o, do_unlink=True)
 
-if arm.animation_data:
-    for tr in arm.animation_data.nla_tracks:
-        tr.mute = False
 arm.data.pose_position = 'POSE'
-if arm.animation_data and bpy.data.actions.get('Idle'):
-    arm.animation_data.action = bpy.data.actions.get('Idle')
+if not arm.animation_data:
+    arm.animation_data_create()
+for tr in list(arm.animation_data.nla_tracks):
+    arm.animation_data.nla_tracks.remove(tr)
+
+all_acts = [a for a in bpy.data.actions if a.users > 0 or a.use_fake_user]
+all_acts.sort(key=lambda a: (0 if a.name == "Idle" else 1, a.name))
+
+for act in all_acts:
+    tr = arm.animation_data.nla_tracks.new()
+    tr.name = act.name
+    tr.mute = (act.name != "Idle")
+    f0, f1 = int(act.frame_range.__getitem__(0)), int(act.frame_range.__getitem__(1))
+    if f1 <= f0:
+        f1 = f0 + 30
+    st = tr.strips.new(act.name, 1, act)
+    st.action_frame_start = f0
+    st.action_frame_end = f1
+
+if bpy.data.actions.get("Idle"):
+    arm.animation_data.action = bpy.data.actions.get("Idle")
 bpy.context.scene.frame_set(1)
 
 bpy.ops.object.select_all(action="DESELECT")
 arm.select_set(True)
 cm.select_set(True)
 bpy.ops.export_scene.gltf(filepath=cfg["output_glb"], export_format="GLB", use_selection=True, export_yup=True, export_skins=True, export_animations=True, export_nla_strips=True)
-
 json.dump({"bone_count": len(arm.data.bones), "skin_status": f"SINGLE_MESH_{gender}_OK", "height_m": float(cfg["target_height_m"])}, open(cfg["report_json"], "w", encoding="utf-8"))
-
-
-
-
-

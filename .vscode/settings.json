@@ -1,0 +1,6 @@
+{
+  "github.copilot.chat.codesearch.enabled": false,
+  "chat.implicitContext.enabled": {
+    "panel": "never"
+  }
+}

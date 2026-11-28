@@ -27,7 +27,7 @@ app.registerExtension({
 
                 try {
                     if (flagWidget) flagWidget.value = true;
-                    await app.queuePrompt(0, 1);
+                    await fetch("/tactics/export_2d_package",{method:"POST"}).then(r=>r.json()).then(d=>alert(d.message));
                 } finally {
                     setTimeout(() => {
                         if (flagWidget) flagWidget.value = false;

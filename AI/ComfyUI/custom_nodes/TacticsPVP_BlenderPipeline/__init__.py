@@ -17,11 +17,13 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    **D2D,
-    "TacticsFreeVRAM": "4. Liberar VRAM + RAM",
-    "TacticsBlenderAutoFix": "5. Blender: Arremate & Simetria (.obj Z-up)",
-    "TacticsPaint2XViews": "6. Blender: Pintura 2K Unlit (.obj + .mtl + .zip)",
-    "TacticsBlenderAutoRig": "7. Blender: Auto-Rigging & Fisica (.glb)",
+    "TacticsCharacterSheet2D": "1. Gerador 2D Modular & Referencias",
+    "TacticsExportCharacter2D": "2. Exportar Sheet 2D (Concept_Full)",
+    "TacticsFreeVRAM": "3. Liberar VRAM + RAM",
+    "TacticsBlenderAutoFix": "4. Blender: Arremate & Simetria (.obj Z-up)",
+    "TacticsPaint2XViews": "5. Blender: Fatiar 2X & Pintura Unlit (.obj + .mtl)",
+    "TacticsBlenderAutoRig": "6. Blender: Auto-Rigging & Fisica (.glb)",
+    "TacticsPostProcessGLB": "7. Blender: Pipeline Completo 3D -> GLB",
     "TacticsInspectAndExport3D": "8. Visualizador 3D & Inspecao de Animacoes",
 }
 

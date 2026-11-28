@@ -118,15 +118,6 @@ def _extract_canny_and_hair_mask(im_t, low=25, high=75):
     ctrl_mask = np.ones((h, w), dtype=np.float32)
     rgb = np.stack([combined, combined, combined], axis=-1).astype(np.float32) / 255.0
     return torch.from_numpy(rgb).unsqueeze(0), torch.from_numpy(ctrl_mask).unsqueeze(0)
-def _split_three_views_rgba(im_t):
-    a = _to_u8(im_t)
-    h, w = a.shape[:2]
-    bg = np.median(np.vstack([a[0, :], a[-1, :], a[:, 0], a[:, -1]]), axis=0)
-    fg = (np.linalg.norm(a.astype(np.float32) - bg, axis=2) > 22.0).astype(np.uint8) * 255
-    fg = ndimage.binary_fill_holes(cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) > 0).astype(np.uint8) * 255
-    rgba = np.dstack([a, fg])
-    cw = w // 3
-    return Image.fromarray(rgba[:, 0:cw], "RGBA"), Image.fromarray(rgba[:, cw:2*cw], "RGBA"), Image.fromarray(rgba[:, 2*cw:w], "RGBA")
 
 def _join_prompt(*parts):
     return ", ".join(p.strip(" ,.") for p in parts if p and p.strip(" ,."))
@@ -182,8 +173,8 @@ class TacticsExportCharacter2D:
     def INPUT_TYPES(cls):
         return {"required": {"meta_personagem": ("STRING", {"forceInput": True}), "character_sheet": ("IMAGE",), "aprovar_exportacao": ("BOOLEAN", {"default": False})}}
 
-    RETURN_TYPES = ("STRING",)
-    RETURN_NAMES = ("status_saida",)
+    RETURN_TYPES = ("STRING", "STRING", "IMAGE")
+    RETURN_NAMES = ("status_saida", "concept_full_path", "concept_full_image")
     OUTPUT_NODE = True
     FUNCTION = "export"
     CATEGORY = "Tactics-PvP/2D"
@@ -193,29 +184,53 @@ class TacticsExportCharacter2D:
         return float("nan")
 
     def export(self, meta_personagem, character_sheet, aprovar_exportacao=False):
-        if not aprovar_exportacao:
-            return {"ui": {"status": ["AGUARDANDO_APROVACAO"]}, "result": ("AGUARDANDO_APROVACAO_VISUAL",)}
         parts = (meta_personagem or "Base|F|").split("|", 2)
-        c = re.sub(r"[^A-Za-z0-9_]", "", parts.__getitem__(0).strip()) or "Base"
-        g = re.sub(r"[^A-Za-z0-9_]", "", parts.__getitem__(1).strip()) if len(parts) > 1 else "F"
-        desc = parts.__getitem__(2).strip() if len(parts) > 2 else ""
+        c = re.sub(r"[^A-Za-z0-9_]", "", parts[0].strip()) or "Base"
+        g = re.sub(r"[^A-Za-z0-9_]", "", parts[1].strip()) if len(parts) > 1 else "F"
+        desc = parts[2].strip() if len(parts) > 2 else ""
+        stage_dir = ART_ROOT / "AI" / "ComfyUI" / "output" / "_2d_stage"
+        stage_dir.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(_to_u8(character_sheet), "RGB").save(stage_dir / "_last_preview.png")
+        (stage_dir / "_last_meta.json").write_text(__import__("json").dumps({"class": c, "gender": g, "desc": desc}), encoding="utf-8")
+        
         out_dir = CONCEPTS_DIR / f"{c}_{g}"
         out_dir.mkdir(parents=True, exist_ok=True)
         arr = _to_u8(character_sheet)
         full_path = out_dir / f"Concept_Full_{c}_{g}.png"
         Image.fromarray(arr, "RGB").save(full_path)
-        front_im, side_im, back_im = _split_three_views_rgba(character_sheet)
-        front_im.save(out_dir / f"01_Front_{c}_{g}.png")
-        side_im.save(out_dir / f"02_Side_{c}_{g}.png")
-        back_im.save(out_dir / f"03_Back_{c}_{g}.png")
         (out_dir / "prompt_3d.txt").write_text(f"3D stylized anime game character model of {c} ({g}), {desc}, clean quad topology, symmetrical pose matching template, unlit flat PBR textures, game-ready asset", encoding="utf-8")
-        manifest = {"character": f"Char_{c}_{g}", "class": c, "gender": g, "resolution": [int(arr.shape.__getitem__(1)), int(arr.shape.__getitem__(0))], "files": {"concept_full": full_path.name, "front_rgba": f"01_Front_{c}_{g}.png", "side_rgba": f"02_Side_{c}_{g}.png", "back_rgba": f"03_Back_{c}_{g}.png", "prompt_3d": "prompt_3d.txt"}}
+        manifest = {"character": f"Char_{c}_{g}", "class": c, "gender": g, "resolution": [int(arr.shape.__getitem__(1)), int(arr.shape.__getitem__(0))], "files": {"concept_full": full_path.name, "prompt_3d": "prompt_3d.txt"}}
         (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
-        return {"ui": {"status": [f"EXPORTADO: {out_dir}"]}, "result": (str(out_dir),)}
+        
+        status_msg = f"EXPORTADO: {out_dir}" if aprovar_exportacao else "PRONTO_EM_CACHE_2D"
+        return {"ui": {"status": [status_msg]}, "result": (str(out_dir), str(full_path), character_sheet)}
+
+
+from aiohttp import web
+import server
+if hasattr(server.PromptServer, "instance"):
+    @server.PromptServer.instance.routes.post("/tactics/export_2d_package")
+    async def api_export_2d_package(request):
+        stage_dir = ART_ROOT / "AI" / "ComfyUI" / "output" / "_2d_stage"
+        img_p, meta_p = stage_dir / "_last_preview.png", stage_dir / "_last_meta.json"
+        if not img_p.exists():
+            return web.json_response({"ok": False, "message": "Nenhuma imagem 2D em cache."})
+        meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {"class": "Base", "gender": "F", "desc": ""}
+        c, g, desc = meta.get("class", "Base"), meta.get("gender", "F"), meta.get("desc", "")
+        out_dir = CONCEPTS_DIR / f"{c}_{g}"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        im = Image.open(img_p).convert("RGB")
+        arr = np.array(im, dtype=np.uint8)
+        full_p = out_dir / f"Concept_Full_{c}_{g}.png"
+        im.save(full_p)
+        return web.json_response({"ok": True, "message": f"Exportado Concept_Full: {out_dir}"})
 
 WEB_DIRECTORY = "./web"
 NODE_CLASS_MAPPINGS = {"TacticsCharacterSheet2D": TacticsCharacterSheet2D, "TacticsExportCharacter2D": TacticsExportCharacter2D}
-NODE_DISPLAY_NAME_MAPPINGS = {"TacticsCharacterSheet2D": "Tactics 2D Character Sheet Builder", "TacticsExportCharacter2D": "Tactics 2D->3D Package Exporter"}
+NODE_DISPLAY_NAME_MAPPINGS = {
+    "TacticsCharacterSheet2D": "01. Tactics 2D Character Sheet Builder",
+    "TacticsExportCharacter2D": "02. Tactics 2D Concept Exporter"
+}
 
 
 

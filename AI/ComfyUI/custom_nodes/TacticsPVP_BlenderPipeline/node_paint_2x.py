@@ -1,6 +1,6 @@
 import os, trimesh, torch, numpy as np
 from PIL import Image
-from .paint_2x_blender import paint_from_2x_views
+from .paint_2x_blender import paint_from_2x_views, slice_and_upscale_views
 
 try:
     from comfy_api.latest._util.geometry_types import MESH
@@ -14,6 +14,9 @@ class TacticsPaint2XViews:
             "required": {
                 "clean_obj_path": ("STRING", {"forceInput": True}),
                 "views_2x_dir": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"}),
+            },
+            "optional": {
+                "concept_sheet_path": ("STRING", {"default": "", "forceInput": True}),
             }
         }
     RETURN_TYPES = ("STRING", "MESH", "STRING")
@@ -21,8 +24,9 @@ class TacticsPaint2XViews:
     FUNCTION = "run_paint"
     CATEGORY = "Tactics-PvP/3D Pipeline"
 
-    def run_paint(self, clean_obj_path, views_2x_dir):
-        out_obj, rep = paint_from_2x_views(clean_obj_path, views_2x_dir)
+    def run_paint(self, clean_obj_path, views_2x_dir, concept_sheet_path=""):
+        target_source = concept_sheet_path.strip() if (concept_sheet_path and concept_sheet_path.strip()) else views_2x_dir
+        out_obj, rep = paint_from_2x_views(clean_obj_path, target_source)
         tex_png = os.path.splitext(clean_obj_path).__getitem__(0) + "_albedo2k.png"
         tm = trimesh.load(out_obj, force="mesh")
         verts = torch.tensor(tm.vertices, dtype=torch.float32)
