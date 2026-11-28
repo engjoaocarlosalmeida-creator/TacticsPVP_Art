@@ -1,24 +1,32 @@
-# Python
-__pycache__/
-*.pyc
-*.bak
-
-# IA
+# Ambientes virtuais, caches gigantes e temporarios
 AI/venv/
 AI/hf_cache/
 AI/hy3dgen_cache/
-AI/Outputs/
+__pycache__/
+*.py[cod]
+*.bak
 
-# ComfyUI
-AI/ComfyUI/models/
-AI/ComfyUI/output/
-AI/ComfyUI/temp/
-AI/ComfyUI/.git/
-AI/ComfyUI/__pycache__/
+# ComfyUI: ignorar tudo exceto nossos custom nodes e workflows
+AI/ComfyUI/*
+!AI/ComfyUI/custom_nodes/
+AI/ComfyUI/custom_nodes/*
+!AI/ComfyUI/custom_nodes/TacticsPVP_BlenderPipeline/
+!AI/ComfyUI/user/
+AI/ComfyUI/user/*
+!AI/ComfyUI/user/default/
+AI/ComfyUI/user/default/*
+!AI/ComfyUI/user/default/workflows/
 
-# Obsoleto
+# Pesos de IA, pacotes brutos e temporarios
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.onnx
+*.blend1
+*.zip
+*.tar*
+Characters/01_Base_Library/Raw_Bundles/
+Characters/03_WIP/
 _obsoletos/
-
-# Windows
-Thumbs.db
-desktop.ini

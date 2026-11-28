@@ -1,0 +1,42 @@
+import os, json, subprocess, tempfile
+
+BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+AUTORIG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autorig.py")
+
+class TacticsBlenderAutoRig:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "mesh_path": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix_painted2x.obj"}),
+                "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
+                "gender": (["F", "M"], {"default": "F"}),
+            }
+        }
+
+    RETURN_TYPES = ("STRING", "STRING")
+    RETURN_NAMES = ("rigged_glb_path", "rig_report")
+    FUNCTION = "run_autorig"
+    CATEGORY = "Tactics-PvP/3D Pipeline"
+
+    def run_autorig(self, mesh_path, target_height_m=1.35, gender="F"):
+        if not os.path.exists(mesh_path):
+            raise FileNotFoundError(f"Malha nao encontrada: {mesh_path}")
+        out_glb = os.path.splitext(mesh_path).__getitem__(0) + "_rigged.glb"
+        report_file = tempfile.mktemp(suffix=".json")
+        cfg_file = tempfile.mktemp(suffix=".json")
+        cfg = {"input_mesh": mesh_path, "output_glb": out_glb, "report_json": report_file, "target_height_m": float(target_height_m), "gender": str(gender)}
+        with open(cfg_file, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2)
+        try:
+            res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", AUTORIG_SCRIPT, "--", cfg_file], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=0x08000000)
+            if res.returncode != 0 or not os.path.exists(out_glb):
+                raise RuntimeError(f"Erro no AutoRig Blender:\n{res.stderr}\n{res.stdout}")
+            rep = json.load(open(report_file, "r", encoding="utf-8")) if os.path.exists(report_file) else {}
+            rep_txt = f"Ossos: {rep.get('bone_count')} | Skinning: {rep.get('skin_status')} | Altura: {rep.get('height_m',0):.3f}m"
+            return (out_glb, rep_txt)
+        finally:
+            for tmp in (cfg_file, report_file):
+                if os.path.exists(tmp):
+                    try: os.remove(tmp)
+                    except Exception: pass
