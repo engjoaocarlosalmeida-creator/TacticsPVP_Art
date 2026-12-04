@@ -1,18 +1,38 @@
-import os, json, subprocess, tempfile
+import os, json, glob, subprocess, tempfile
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
 AUTORIG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autorig.py")
+
+def _scan_painted_objs():
+    patterns = [
+        r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\*.obj",
+        r"J:\TacticsPVP_Art\Characters\03_WIP\**\*.obj"
+    ]
+    files = []
+    for p in patterns:
+        files.extend(glob.glob(p, recursive=True))
+    try:
+        files.sort(key=lambda x: (0 if "_painted2x.obj" in x else 1, -os.path.getmtime(x)))
+    except Exception:
+        pass
+    fallback = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix_painted2x.obj"
+    if not files:
+        files = [fallback]
+    return files
 
 class TacticsBlenderAutoRig:
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "mesh_path": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix_painted2x.obj"}),
+                "mesh_path": (_scan_painted_objs(),),
                 "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
                 "gender": (["F", "M"], {"default": "F"}),
             }
         }
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("nan")
 
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("rigged_glb_path", "rig_report")

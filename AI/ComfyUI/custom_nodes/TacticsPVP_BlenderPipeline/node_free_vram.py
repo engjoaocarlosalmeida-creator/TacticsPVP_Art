@@ -1,4 +1,4 @@
-import gc, ctypes, torch, comfy.model_management as mm
+import os, gc, ctypes, torch, comfy.model_management as mm
 
 class AnyType(str):
     def __ne__(self, __value: object) -> bool:
@@ -23,9 +23,7 @@ class TacticsFreeVRAM:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
             torch.cuda.ipc_collect()
-        try:
+        if os.name == "nt":
             ctypes.windll.psapi.EmptyWorkingSet(ctypes.windll.kernel32.GetCurrentProcess())
-        except Exception:
-            pass
         val = kwargs.get("passthrough", next(iter(kwargs.values()), None))
         return (val,)

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Índice Mestre — Pipeline Tactics-PvP</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #121417; color: #e4e7eb; max-width: 1180px; margin: 0 auto; padding: 28px; line-height: 1.55; }
+  h1 { color: #60a5fa; border-bottom: 2px solid #262b33; padding-bottom: 12px; }
+  h2 { color: #93c5fd; margin-top: 38px; border-left: 4px solid #3b82f6; padding-left: 12px; }
+  .note { background: #1c2128; border: 1px solid #30363d; border-radius: 8px; padding: 14px 18px; margin-bottom: 24px; }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 24px 0; background: #181b20; }
+  th { background: #1f242d; color: #93c5fd; text-align: left; padding: 10px 14px; border-bottom: 1px solid #2d333b; }
+  td { padding: 9px 14px; border-bottom: 1px solid #262b33; }
+  code { background: #22272e; color: #f472b6; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; }
+  a.btn { display: inline-block; background: #2563eb; color: #fff; text-decoration: none; padding: 4px 10px; border-radius: 5px; font-size: 0.84rem; font-weight: 600; }
+  .box { border-radius: 8px; padding: 14px 18px; margin: 12px 0; }
+  .human { background: #16241d; border-left: 4px solid #22c55e; }
+  .tech { background: #17202e; border-left: 4px solid #3b82f6; }
+  .ai { background: #241b29; border-left: 4px solid #a855f7; }
+  .badge { display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; margin-bottom: 6px; }
+  .b-human { background: #14532d; color: #86efac; }
+  .b-tech { background: #1e3a8a; color: #93c5fd; }
+  .b-ai { background: #581c87; color: #e9d5ff; }
+  button.btn { background: #2563eb; color: #fff; border: none; padding: 5px 11px; border-radius: 5px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+  button.btn:hover { background: #1d4ed8; }
+  #offlineModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); align-items: center; justify-content: center; z-index: 9999; }
+  .modal-card { background: #1c2128; border: 1px solid #30363d; border-radius: 10px; padding: 24px 28px; max-width: 420px; text-align: center; box-shadow: 0 12px 32px rgba(0,0,0,0.6); }
+  .modal-card h3 { color: #f87171; margin-top: 0; }
+  .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+  .btn-sec { background: #374151; color: #e5e7eb; border: none; padding: 6px 14px; border-radius: 5px; cursor: pointer; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Índice Mestre &amp; Arquitetura dos Workflows — Pipeline Tactics-PvP</h1>
+<div class="note"><b>Navegação:</b> Os botões <b>Abrir Pasta</b> abrem exclusivamente o <b>diretório pai</b> no Windows Explorer (nunca o arquivo). Cada capítulo repete os arquivos compartilhados em sua própria tabela numerada.</div>
+
+<h2>Capítulo 1 — WF 1: Folha Ortográfica 2D (<code>Workflow_2D_Personagens.json</code>)</h2>
+<table>
+  <thead><tr><th>#</th><th>Papel no Fluxo</th><th>Arquivo</th><th>Pasta</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Grafo ComfyUI (WF 1)</td><td><code>Workflow_2D_Personagens.json</code></td><td><button type="button" class="btn" onclick="openFolder(1)">Abrir Pasta</button></td></tr>
+    <tr><td>2</td><td>Modelo Difusão Z-Image-Turbo</td><td><code>z_image_turbo_bf16.safetensors</code></td><td><button type="button" class="btn" onclick="openFolder(2)">Abrir Pasta</button></td></tr>
+    <tr><td>3</td><td>Encoder de Texto Qwen-3-4B</td><td><code>qwen_3_4b.safetensors</code></td><td><button type="button" class="btn" onclick="openFolder(3)">Abrir Pasta</button></td></tr>
+    <tr><td>4</td><td>VAE Lumina2</td><td><code>ae.safetensors</code></td><td><button type="button" class="btn" onclick="openFolder(4)">Abrir Pasta</button></td></tr>
+    <tr><td>5</td><td>ControlNet Canny Union 2.1</td><td><code>Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors</code></td><td><button type="button" class="btn" onclick="openFolder(5)">Abrir Pasta</button></td></tr>
+    <tr><td>6</td><td>Template Ortográfico</td><td><code>Template_Master_F (1).png</code></td><td><button type="button" class="btn" onclick="openFolder(6)">Abrir Pasta</button></td></tr>
+    <tr><td>7</td><td>Registro Custom Nodes Tactics</td><td><code>__init__.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>8</td><td>Nó Builder 2D &amp; Exportador</td><td><code>node_modular_2d_builder.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>9</td><td>Saída: Folha 3 Vistas (1728x896)</td><td><code>Concept_Full_&lt;Classe&gt;_&lt;G&gt;.png</code></td><td><button type="button" class="btn" onclick="openFolder(8)">Abrir Pasta</button></td></tr>
+    <tr><td>10</td><td>Saída: Metadados &amp; Prompt 3D</td><td><code>manifest.json</code> / <code>prompt_3d.txt</code></td><td><button type="button" class="btn" onclick="openFolder(8)">Abrir Pasta</button></td></tr>
+  </tbody>
+</table>
+<div class="box human"><div class="badge b-human">Resumo Simples</div><p>Gera o desenho técnico 2D do personagem em 3 ângulos (frente, perfil direito e costas) com fundo cinza neutro (<code>#808080</code>), sem sombras ou armas, e com a trança afastada das costas para o 3D enxergar o contorno exato.</p></div>
+<div class="box tech"><div class="badge b-tech">Arquitetura Técnica</div><ul><li><code>UNETLoader</code> (<code>z_image_turbo_bf16</code>) + <code>ModelSamplingAuraFlow</code> (<code>shift=2.5</code>) + <code>QwenImageDiffsynthControlnet</code> (<code>strength=0.65</code>, <code>end=0.5</code>) em <code>1728x896</code> (<code>12 steps</code>, <code>cfg=1.0</code>).</li><li><code>TacticsExportCharacter2D</code> (<code>node_modular_2d_builder.py:L171-206</code>) salva a folha e o manifesto em <code>Characters\03_WIP\&lt;Classe&gt;_&lt;G&gt;\</code>.</li></ul></div>
+<div class="box ai"><div class="badge b-ai">Contrato para IAs</div><ol><li><b>Inputs:</b> Nó <code>24</code> (descrição), Nó <code>52</code> (<code>&lt;Classe&gt;|&lt;Genero&gt;</code>), Nó <code>26</code> (template).</li><li><b>Output:</b> <code>J:\TacticsPVP_Art\Characters\03_WIP\&lt;Classe&gt;_&lt;G&gt;\Concept_Full_&lt;Classe&gt;_&lt;G&gt;.png</code> (<code>1728x896</code> RGB unlit).</li></ol></div>
+<h2>Capítulo 2 — WF 2: Escultura 3D Multi-View &amp; Arremate Geométrico (<code>Workflow_3D_01_Malha_Base.json</code>)</h2>
+<table>
+  <thead><tr><th>#</th><th>Papel no Fluxo</th><th>Arquivo</th><th>Pasta</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Definição do Grafo ComfyUI (WF 2)</td><td><code>Workflow_3D_01_Malha_Base.json</code></td><td><button type="button" class="btn" onclick="openFolder(1)">Abrir Pasta</button></td></tr>
+    <tr><td>2</td><td>Entrada: Folha 2D (1728x896)</td><td><code>Concept_Full_&lt;Classe&gt;_&lt;G&gt;.png</code></td><td><button type="button" class="btn" onclick="openFolder(8)">Abrir Pasta</button></td></tr>
+    <tr><td>3</td><td>Nós Hunyuan3D (Fatiamento + Shape Gen)</td><td><code>nodes.py</code></td><td><button type="button" class="btn" onclick="openFolder(9)">Abrir Pasta</button></td></tr>
+    <tr><td>4</td><td>Pré-processador Multi-View (4 vistas)</td><td><code>preprocessors.py</code></td><td><button type="button" class="btn" onclick="openFolder(10)">Abrir Pasta</button></td></tr>
+    <tr><td>5</td><td>Pesos Hunyuan3D-2mv (Multi-View)</td><td><code>model.fp16.safetensors</code> / <code>config.yaml</code></td><td><button type="button" class="btn" onclick="openFolder(11)">Abrir Pasta</button></td></tr>
+    <tr><td>6</td><td>Pesos Hunyuan3D-2.1 (Fallback Single-View)</td><td><code>hunyuan3d-dit-v2-1</code></td><td><button type="button" class="btn" onclick="openFolder(12)">Abrir Pasta</button></td></tr>
+    <tr><td>7</td><td>Saída Intermediária: Vistas Recortadas</td><td><code>input_&lt;vista&gt;_nobg.png</code> / <code>input_&lt;vista&gt;_2x.png</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>8</td><td>Saída Intermediária: Malha Bruta (Y-up)</td><td><code>untextured_mesh.obj</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>9</td><td>Registro dos Custom Nodes Tactics</td><td><code>__init__.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>10</td><td>Nó de Limpeza de VRAM + RAM</td><td><code>node_free_vram.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>11</td><td>Wrapper ComfyUI -&gt; Blender AutoFix</td><td><code>node_blender_autofix.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>12</td><td>Script Blender Headless: Simetria &amp; Escala</td><td><code>autofix.py</code></td><td><button type="button" class="btn" onclick="openFolder(14)">Abrir Pasta</button></td></tr>
+    <tr><td>13</td><td>Saída Final WF 2: Malha Branca Canônica</td><td><code>untextured_mesh_autofix.obj</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>14</td><td>Nó Visualizador 3D &amp; Exportador</td><td><code>node_inspect_export_3d.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+  </tbody>
+</table>
+<div class="box human"><div class="badge b-human">Resumo Simples</div><p>Transforma o desenho 2D em uma escultura 3D branca. Recorta as vistas da folha, remove o fundo cinza e entrega todas as vistas juntas para o Hunyuan3D esculpir a malha com a trança real nas costas. Em seguida, libera a VRAM e abre o Blender automaticamente para fechar buracos, espelhar simetria e padronizar a altura exata (<code>1.35m</code> F / <code>1.50m</code> M).</p></div>
+<div class="box tech"><div class="badge b-tech">Arquitetura Técnica</div><ul><li><b>Recorte Multi-View (<code>LoadHunyuan3DImage</code>):</b> Fatia em 3 colunas + espelho direito, remove fundo via <code>rembg</code>, aplica erosão 3x3, recorta no bounding box da silhueta e salva canvases <code>680x680</code> (<code>_nobg.png</code>) e <code>2X</code> Lanczos (<code>_2x.png</code>).</li><li><b>Escultura Multi-View (<code>Hunyuan3DShapeGeneration</code>):</b> Passa <code>{front, left, back, right}</code> para <code>hunyuan3d-dit-v2-mv</code> (<code>octree_resolution=384</code>, <code>steps=50</code>, <code>guidance=7.5</code>) e salva <code>untextured_mesh.obj</code> em <code>Y-up</code>.</li><li><b>Normalização Canônica (<code>autofix.py</code>):</b> Importa com <code>forward_axis="Z", up_axis="Y"</code> convertendo para <b><code>Z-up, -Y frente</code></b>, aplica <code>symmetrize (-X)</code>, decima acima de 24k faces, converte para quads, suaviza mandíbula e exporta <code>untextured_mesh_autofix.obj</code>.</li></ul></div>
+<div class="box ai"><div class="badge b-ai">Contrato para IAs</div><ol><li><b>Pré-Condição:</b> <code>Concept_Full_&lt;Classe&gt;_&lt;G&gt;.png</code> em <code>03_WIP\&lt;Classe&gt;_&lt;G&gt;\</code>.</li><li><b>Coordenadas Canônicas:</b> Saída <code>untextured_mesh_autofix.obj</code> em <code>Z-up</code>, pés em <code>Z=0.0</code>, frente em <code>-Y</code>, costas/trança em <code>+Y</code>.</li><li><b>Pós-Condição:</b> <code>output\hunyuan3d\untextured_mesh_autofix.obj</code> + <code>input_*_2x.png</code> gerados.</li></ol></div>
+<h2>Capítulo 3 — WF 3: Projeção de Textura 2K De-Lit Unlit (<code>Workflow_3D_02_Pintura_2K.json</code>)</h2>
+<table>
+  <thead><tr><th>#</th><th>Papel no Fluxo</th><th>Arquivo</th><th>Pasta</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Definição do Grafo ComfyUI (WF 3)</td><td><code>Workflow_3D_02_Pintura_2K.json</code></td><td><button type="button" class="btn" onclick="openFolder(1)">Abrir Pasta</button></td></tr>
+    <tr><td>2</td><td>Entrada 2D: Folha Ortográfica (1728x896)</td><td><code>Concept_Full_&lt;Classe&gt;_&lt;G&gt;.png</code></td><td><button type="button" class="btn" onclick="openFolder(8)">Abrir Pasta</button></td></tr>
+    <tr><td>3</td><td>Nó Carregador 2D &amp; Gerador de Vistas 2X</td><td><code>nodes.py</code></td><td><button type="button" class="btn" onclick="openFolder(9)">Abrir Pasta</button></td></tr>
+    <tr><td>4</td><td>Entrada 3D: Malha Branca Canônica (Z-up)</td><td><code>untextured_mesh_autofix.obj</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>5</td><td>Registro dos Custom Nodes Tactics</td><td><code>__init__.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>6</td><td>Wrapper ComfyUI: Pintura 2X</td><td><code>node_paint_2x.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>7</td><td>Motor Python: Z-Buffer Ortográfico &amp; Atlas 2K</td><td><code>paint_2x_blender.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>8</td><td>Script Blender Headless: Smart UV &amp; Material</td><td><code>paint_2x_views.py</code></td><td><button type="button" class="btn" onclick="openFolder(14)">Abrir Pasta</button></td></tr>
+    <tr><td>9</td><td>Saída: Textura Atlas 2048x2048 Unlit</td><td><code>untextured_mesh_autofix_albedo2k.png</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>10</td><td>Saída: Malha Pintada + Material + ZIP</td><td><code>untextured_mesh_autofix_painted2x.obj</code> / <code>.mtl</code> / <code>.zip</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>11</td><td>Nó Visualizador 3D &amp; Exportador</td><td><code>node_inspect_export_3d.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+  </tbody>
+</table>
+<div class="box human"><div class="badge b-human">Resumo Simples</div><p>Pinta a escultura 3D branca projetando as cores das 4 vistas 2D (frente, costas, esquerda e direita) sobre o modelo. Remove sombras indesejadas, impede que a pintura da frente vaze para as costas e preenche frestas laterais sob os braços com alcance de 64 pixels.</p></div>
+<div class="box tech"><div class="badge b-tech">Arquitetura Técnica</div><ul><li><b>UV &amp; Rasterização Z-Buffer (<code>paint_2x_views.py</code> + <code>paint_2x_blender.py</code>):</b> Gera UV via <code>smart_project</code>, aplica de-lighting em espaço <code>CIE LAB</code> (<code>GaussianBlur</code> sigma 28.0) e rasteriza Z-buffer ortográfico <code>2048x2048</code> com filtro de mínimo 3x3 e tolerância <code>z_eps = 0.008 * max_extent</code>.</li><li><b>Bleeding Lateral (<code>TASK_08B</code>):</b> Preenche texels não projetados (região axilar) via <code>distance_transform_edt</code> até <code>dist &lt;= 64.0</code> px.</li><li><b>Material Unlit:</b> Configura <code>MAT_Character_Unlit</code> (<code>Roughness=1.0</code>, <code>Specular=0.0</code>, <code>Emission Strength=0.15</code>) e gera <code>_painted2x.obj</code>, <code>.mtl</code> e <code>_mesh_pack.zip</code>.</li></ul></div>
+<div class="box ai"><div class="badge b-ai">Contrato para IAs</div><ol><li><b>Pré-Condição:</b> <code>untextured_mesh_autofix.obj</code> (<code>Z-up, -Y frente</code>) + vistas <code>2X</code>.</li><li><b>Invariante:</b> Projeção <code>front</code> mapeada em <code>-Y</code> e <code>back</code> em <code>+Y</code>.</li><li><b>Pós-Condição:</b> <code>untextured_mesh_autofix_painted2x.obj</code> + <code>_albedo2k.png</code> (<code>2048x2048</code>).</li></ol></div>
+<h2>Capítulo 4 — WF 4: Auto-Rigging, Física Secundária &amp; Exportação Dual Godot 4 (<code>Workflow_3D_03_AutoRig_Dual.json</code>)</h2>
+<table>
+  <thead><tr><th>#</th><th>Papel no Fluxo</th><th>Arquivo</th><th>Pasta</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Definição do Grafo ComfyUI (WF 4)</td><td><code>Workflow_3D_03_AutoRig_Dual.json</code></td><td><button type="button" class="btn" onclick="openFolder(1)">Abrir Pasta</button></td></tr>
+    <tr><td>2</td><td>Entrada 3D: Malha Pintada Canônica</td><td><code>untextured_mesh_autofix_painted2x.obj</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>3</td><td>Textura Atlas 2K Referenciada pelo .mtl</td><td><code>untextured_mesh_autofix_albedo2k.png</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>4</td><td>Esqueleto Mestre Feminino (70 ossos, 14 ações)</td><td><code>MasterBody_F.blend</code></td><td><button type="button" class="btn" onclick="openFolder(15)">Abrir Pasta</button></td></tr>
+    <tr><td>5</td><td>Esqueleto Mestre Masculino (70 ossos, 14 ações)</td><td><code>MasterBody_M.blend</code></td><td><button type="button" class="btn" onclick="openFolder(15)">Abrir Pasta</button></td></tr>
+    <tr><td>6</td><td>Registro dos Custom Nodes Tactics</td><td><code>__init__.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>7</td><td>Wrapper ComfyUI -&gt; Blender AutoRig</td><td><code>node_blender_autorig.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>8</td><td>Script Blender Headless: Skinning &amp; NLA</td><td><code>autorig.py</code></td><td><button type="button" class="btn" onclick="openFolder(14)">Abrir Pasta</button></td></tr>
+    <tr><td>9</td><td>Nó Visualizador 3D &amp; Exportador Dual</td><td><code>node_inspect_export_3d.py</code></td><td><button type="button" class="btn" onclick="openFolder(7)">Abrir Pasta</button></td></tr>
+    <tr><td>10</td><td>Saída Temporária: Rigged GLB Completo</td><td><code>untextured_mesh_autofix_painted2x_rigged.glb</code></td><td><button type="button" class="btn" onclick="openFolder(13)">Abrir Pasta</button></td></tr>
+    <tr><td>11</td><td>Saída Arquivada: Arena GLB (14 Animações)</td><td><code>&lt;nome&gt;_arena.glb</code></td><td><button type="button" class="btn" onclick="openFolder(8)">Abrir Pasta</button></td></tr>
+    <tr><td>12</td><td>Saída Final Jogo: Godot GLB Enxuto (Idle + Idle_To)</td><td><code>&lt;nome&gt;.glb</code></td><td><button type="button" class="btn" onclick="openFolder(16)">Abrir Pasta</button></td></tr>
+  </tbody>
+</table>
+<div class="box human"><div class="badge b-human">Resumo Simples</div><p>Coloca um esqueleto articulado de 70 ossos dentro do personagem pintado (incluindo ossos para a trança balançar e para o busto), aplica as 14 animações de combate e exporta dois arquivos: um completo para testes de arena e outro leve pronto para o jogo Godot 4.</p></div>
+<div class="box tech"><div class="badge b-tech">Arquitetura Técnica</div><ul><li><b>Transferência &amp; Isolamento de Pesos (<code>autorig.py</code>):</b> Transfere pesos de <code>MasterBody_{F|M}.blend</code> via <code>DATA_TRANSFER</code> (<code>POLYINTERP_NEAREST</code>), isola cabeça e trança posterior (<code>Hair_01..03</code>), separa influências de braços vs. tronco por distância aos ossos (<code>d_arm &lt; d_body * 0.92</code>) e normaliza até 4 pesos por vértice.</li><li><b>Exportação Dual (<code>node_inspect_export_3d.py:L89-117</code>):</b> Exporta <code>export_yup=True</code> (<code>Y-up, +Z frente</code>). O endpoint <code>/tactics/export_final_3d</code> arquiva a versão completa (14 ações) em <code>03_WIP\&lt;nome&gt;\&lt;nome&gt;_arena.glb</code> e grava a versão enxuta (<code>Idle</code> + <code>Idle_To</code>) em <code>04_Ready_Godot\Characters\&lt;nome&gt;.glb</code>.</li></ul></div>
+<div class="box ai"><div class="badge b-ai">Contrato para IAs</div><ol><li><b>Pré-Condição:</b> <code>untextured_mesh_autofix_painted2x.obj</code> + <code>MasterBody_{F|M}.blend</code>.</li><li><b>Compatibilidade Godot 4:</b> Esqueleto <code>mixamorig:*</code> compatível com a biblioteca compartilhada gerada por <code>J:\tactics-pvp\tools\build_character_animation_library.gd</code>.</li><li><b>Pós-Condição:</b> <code>04_Ready_Godot\Characters\&lt;nome&gt;.glb</code> (<code>Y-up, +Z forward</code>).</li></ol></div>
+<div id="offlineModal">
+  <div class="modal-card">
+    <h3>Servidor ComfyUI Offline</h3>
+    <p>Inicie o servidor para acessar os arquivos.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn" onclick="launchServer()">Abrir Launcher ComfyUI</button>
+      <button type="button" class="btn-sec" onclick="closeModal()">Fechar</button>
+    </div>
+  </div>
+</div>
+<script>
+async function openFolder(id) {
+  const base = (window.location.protocol === "http:" || window.location.protocol === "https:")
+    ? (window.location.origin + "/tactics/open_folder?id=")
+    : "http://127.0.0.1:8188/tactics/open_folder?id=";
+  try {
+    await fetch(base + encodeURIComponent(id) + "&t=" + Date.now(), {
+      method: "GET",
+      mode: "no-cors",
+      cache: "no-store"
+    });
+  } catch (e) {
+    document.getElementById("offlineModal").style.display = "flex";
+  }
+}
+function launchServer() {
+  window.location.href = "tactics-launcher:" + "//start";
+  closeModal();
+}
+function closeModal() {
+  document.getElementById("offlineModal").style.display = "none";
+}
+</script>
+</body></html>
+</body></html>

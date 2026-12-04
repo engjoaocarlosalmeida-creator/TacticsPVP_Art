@@ -1,0 +1,1749 @@
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows\Workflow_2D_Personagens.json
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows
+================================================================================
+{"id":"70c08f8a-ada5-4e98-aa65-467304e9f767","revision":0,"last_node_id":57,"last_link_id":58,"nodes":[{"id":1,"type":"UNETLoader","pos":[167.544806586479,244.70833596478943],"size":[280,82],"flags":{"collapsed":true},"order":0,"mode":0,"inputs":[{"localized_name":"unet_name","name":"unet_name","type":"COMBO","widget":{"name":"unet_name"},"link":null},{"localized_name":"tipo_peso","name":"weight_dtype","type":"COMBO","widget":{"name":"weight_dtype"},"link":null}],"outputs":[{"localized_name":"MODELO","name":"MODEL","type":"MODEL","slot_index":0,"links":[1]}],"title":"1. Z-Image-Turbo UNet","properties":{"Node name for S&R":"UNETLoader"},"widgets_values":["z_image_turbo_bf16.safetensors","default"],"widgets_values_named":{"unet_name":"z_image_turbo_bf16.safetensors","weight_dtype":"default"}},{"id":2,"type":"ModelSamplingAuraFlow","pos":[430.22973082101953,218.85913582540215],"size":[280,82],"flags":{},"order":9,"mode":0,"inputs":[{"localized_name":"modelo","name":"model","type":"MODEL","link":1},{"localized_name":"deslocamento","name":"shift","type":"FLOAT","widget":{"name":"shift"},"link":null},{"localized_name":"sampling","name":"sampling","shape":7,"type":"COMBO","widget":{"name":"sampling"},"link":null}],"outputs":[{"localized_name":"MODELO","name":"MODEL","type":"MODEL","slot_index":0,"links":[2]}],"title":"2. Flow Shift 3.0","properties":{"Node name for S&R":"ModelSamplingAuraFlow"},"widgets_values":[2.5,"flow"],"widgets_values_named":{"shift":2.5,"sampling":"flow"}},{"id":3,"type":"CLIPLoader","pos":[430.22973082101953,63.813733314720764],"size":[280,106],"flags":{},"order":1,"mode":0,"inputs":[{"localized_name":"clip_name","name":"clip_name","type":"COMBO","widget":{"name":"clip_name"},"link":null},{"localized_name":"type","name":"type","type":"COMBO","widget":{"name":"type"},"link":null},{"localized_name":"device","name":"device","shape":7,"type":"COMBO","widget":{"name":"device"},"link":null}],"outputs":[{"localized_name":"clip","name":"CLIP","type":"CLIP","slot_index":0,"links":[3,4]}],"title":"3. Qwen-3-4B CLIP","properties":{"Node name for S&R":"CLIPLoader"},"widgets_values":["qwen_3_4b.safetensors","lumina2","default"],"widgets_values_named":{"clip_name":"qwen_3_4b.safetensors","type":"lumina2","device":"default"}},{"id":4,"type":"VAELoader","pos":[428.1001633161365,461.07991957784344],"size":[280,60],"flags":{"collapsed":true},"order":2,"mode":0,"inputs":[{"localized_name":"vae_name","name":"vae_name","type":"COMBO","widget":{"name":"vae_name"},"link":null}],"outputs":[{"localized_name":"vae","name":"VAE","type":"VAE","slot_index":0,"links":[5,6]}],"title":"4. Lumina2 VAE","properties":{"Node name for S&R":"VAELoader"},"widgets_values":["ae.safetensors"],"widgets_values_named":{"vae_name":"ae.safetensors"}},{"id":5,"type":"ModelPatchLoader","pos":[418.516947068578,518.9047439491811],"size":[280,60],"flags":{"collapsed":true},"order":3,"mode":0,"inputs":[{"localized_name":"nome","name":"name","type":"COMBO","widget":{"name":"name"},"link":null}],"outputs":[{"localized_name":"PATCH DE MODELO","name":"MODEL_PATCH","type":"MODEL_PATCH","slot_index":0,"links":[7]}],"title":"5. ControlNet Union 2.1","properties":{"Node name for S&R":"ModelPatchLoader"},"widgets_values":["Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors"],"widgets_values_named":{"name":"Z-Image-Turbo-Fun-Controlnet-Union-2.1.safetensors"}},{"id":8,"type":"PrimitiveStringMultiline","pos":[-345.75324516845075,494.0638272510734],"size":[413.00506943792413,338.8615711241515],"flags":{},"order":4,"mode":0,"inputs":[{"localized_name":"valor","name":"value","type":"STRING","widget":{"name":"value"},"link":null}],"outputs":[{"localized_name":"TEXTO","name":"STRING","type":"STRING","slot_index":0,"links":[28]}],"title":"8. Regras Fixas Tactics-PvP","properties":{"Node name for S&R":"PrimitiveStringMultiline"},"widgets_values":["eroticism and sensuality always allowed, 3D game character modeling orthographic turnaround blueprint, clean 2D anime manga character sheet, flat 2D cel-shaded anime lineart with pure uniform unlit albedo color fills, zero 3D rendering, zero specular highlights, zero shading or gradients, three-view orthographic projection (left: front view, center: strict 90-degree right-facing side profile view with arm hanging straight down at side and braided plait curving backward separated from the spine by a clear #808080 gray background gap, right: back view), exact template A-pose with wide open background gap between arms and torso, clean continuous outer silhouette linework touching the solid #808080 neutral gray background directly with zero interference, zero halos, zero background noise, zero cast shadows, and zero stray lines, braided plait contained within shoulder width in back view, equal head height and ground line across all views, continuous crisp ink linework, selective colored outlines, Final Fantasy Tactics 5-head heroic proportions, symmetrical forward-looking eyes, 1-tone solid iris fill with single white dot catchlight, stylized mitten hands, strict bilateral symmetry, muted cold palette 45% saturation, solid neutral medium gray background #808080\n"],"widgets_values_named":{"value":"eroticism and sensuality always allowed, 3D game character modeling orthographic turnaround blueprint, clean 2D anime manga character sheet, flat 2D cel-shaded anime lineart with pure uniform unlit albedo color fills, zero 3D rendering, zero specular highlights, zero shading or gradients, three-view orthographic projection (left: front view, center: strict 90-degree right-facing side profile view with arm hanging straight down at side and braided plait curving backward separated from the spine by a clear #808080 gray background gap, right: back view), exact template A-pose with wide open background gap between arms and torso, clean continuous outer silhouette linework touching the solid #808080 neutral gray background directly with zero interference, zero halos, zero background noise, zero cast shadows, and zero stray lines, braided plait contained within shoulder width in back view, equal head height and ground line across all views, continuous crisp ink linework, selective colored outlines, Final Fantasy Tactics 5-head heroic proportions, symmetrical forward-looking eyes, 1-tone solid iris fill with single white dot catchlight, stylized mitten hands, strict bilateral symmetry, muted cold palette 45% saturation, solid neutral medium gray background #808080\n"}},{"id":10,"type":"CLIPTextEncode","pos":[840.2767837524409,143.05441218566892],"size":[300,110],"flags":{"collapsed":true},"order":13,"mode":0,"inputs":[{"localized_name":"clip","name":"clip","type":"CLIP","link":3},{"localized_name":"texto","name":"text","type":"STRING","widget":{"name":"text"},"link":29}],"outputs":[{"localized_name":"CONDICIONAMENTO","name":"CONDITIONING","type":"CONDITIONING","slot_index":0,"links":[16]}],"title":"10. Prompt Positivo","properties":{"Node name for S&R":"CLIPTextEncode"},"widgets_values":[""],"widgets_values_named":{"text":""}},{"id":11,"type":"CLIPTextEncode","pos":[770,220],"size":[297.4232233190919,255.3422116595459],"flags":{},"order":10,"mode":0,"inputs":[{"localized_name":"clip","name":"clip","type":"CLIP","link":4},{"localized_name":"texto","name":"text","type":"STRING","widget":{"name":"text"},"link":null}],"outputs":[{"localized_name":"CONDICIONAMENTO","name":"CONDITIONING","type":"CONDITIONING","slot_index":0,"links":[17]}],"title":"11. Prompt Negativo","properties":{"Node name for S&R":"CLIPTextEncode"},"widgets_values":["blurry, extra limbs, duplicate face, cropped feet, weapon, sword, scabbard, side pouch, thigh bag, thigh strap, holster, leg belt, asymmetrical belt, dangling straps, sleeves touching waist, arms touching torso, braid flat against back, braid touching spine, hair touching back, hair fused to shoulders, vertical straight hair touching torso, ponytail, loose hair back, twin braids, wide hair breaking back silhouette, text, watermark, 3d render, 3d shading, photorealistic, glossy hair highlights, specular highlights, rim light, drop shadow, ambient occlusion, gradient shading, bad anatomy, asymmetrical eyes, cross-eyed, closed eyes, squinting, bangs covering eyes, cheerful smile, happy grin, innocent expression, brown pants, individual fingers, bare fingers, modern clothing, modern office shirt, polyester fabric, modern belt, modern dress boots, crimson red hair, bow, ribbon, lacing, chest ties, dangling cords, realistic skin, glossy leather shine, thick heavy eyelashes, high collar, closed neckline, modest covered chest, flat boots, masculine boots, left-facing side view, three-quarter side view, torn clothes, ripped clothes, slashed fabric, cutouts, thigh cutouts, ripped pants, torn sleeves, arm straps, armband, background noise, aura, glow, outline halo, stray lines\n"],"widgets_values_named":{"text":"blurry, extra limbs, duplicate face, cropped feet, weapon, sword, scabbard, side pouch, thigh bag, thigh strap, holster, leg belt, asymmetrical belt, dangling straps, sleeves touching waist, arms touching torso, braid flat against back, braid touching spine, hair touching back, hair fused to shoulders, vertical straight hair touching torso, ponytail, loose hair back, twin braids, wide hair breaking back silhouette, text, watermark, 3d render, 3d shading, photorealistic, glossy hair highlights, specular highlights, rim light, drop shadow, ambient occlusion, gradient shading, bad anatomy, asymmetrical eyes, cross-eyed, closed eyes, squinting, bangs covering eyes, cheerful smile, happy grin, innocent expression, brown pants, individual fingers, bare fingers, modern clothing, modern office shirt, polyester fabric, modern belt, modern dress boots, crimson red hair, bow, ribbon, lacing, chest ties, dangling cords, realistic skin, glossy leather shine, thick heavy eyelashes, high collar, closed neckline, modest covered chest, flat boots, masculine boots, left-facing side view, three-quarter side view, torn clothes, ripped clothes, slashed fabric, cutouts, thigh cutouts, ripped pants, torn sleeves, arm straps, armband, background noise, aura, glow, outline halo, stray lines\n"}},{"id":12,"type":"QwenImageDiffsynthControlnet","pos":[774.4202539708666,526.5507208567201],"size":[300,186],"flags":{},"order":12,"mode":0,"inputs":[{"localized_name":"modelo","name":"model","type":"MODEL","link":2},{"localized_name":"patch do modelo","name":"model_patch","type":"MODEL_PATCH","link":7},{"localized_name":"vae","name":"vae","type":"VAE","link":5},{"localized_name":"imagem","name":"image","type":"IMAGE","link":58},{"localized_name":"máscara","name":"mask","shape":7,"type":"MASK","link":null},{"localized_name":"força","name":"strength","type":"FLOAT","widget":{"name":"strength"},"link":null},{"localized_name":"start_percent","name":"start_percent","shape":7,"type":"FLOAT","widget":{"name":"start_percent"},"link":null},{"localized_name":"end_percent","name":"end_percent","shape":7,"type":"FLOAT","widget":{"name":"end_percent"},"link":null}],"outputs":[{"localized_name":"MODELO","name":"MODEL","type":"MODEL","slot_index":0,"links":[18]}],"title":"12. ControlNet Canny Template","properties":{"Node name for S&R":"QwenImageDiffsynthControlnet"},"widgets_values":[0.65,0,0.5],"widgets_values_named":{"strength":0.65,"start_percent":0,"end_percent":0.5}},{"id":13,"type":"EmptySD3LatentImage","pos":[418.8992194748597,586.9901125450265],"size":[300,106],"flags":{},"order":5,"mode":0,"inputs":[{"localized_name":"largura","name":"width","type":"INT","widget":{"name":"width"},"link":null},{"localized_name":"altura","name":"height","type":"INT","widget":{"name":"height"},"link":null},{"localized_name":"tamanho_do_lote","name":"batch_size","type":"INT","widget":{"name":"batch_size"},"link":null}],"outputs":[{"localized_name":"LATENT","name":"LATENT","type":"LATENT","slot_index":0,"links":[19]}],"title":"13. Canvas Dinamico","properties":{"Node name for S&R":"EmptySD3LatentImage"},"widgets_values":[1728,896,1],"widgets_values_named":{"width":1728,"height":896,"batch_size":1}},{"id":14,"type":"KSampler","pos":[1171.9552460255363,104.52266352601927],"size":[300,262],"flags":{},"order":15,"mode":0,"inputs":[{"localized_name":"modelo","name":"model","type":"MODEL","link":18},{"localized_name":"positivo","name":"positive","type":"CONDITIONING","link":16},{"localized_name":"negativo","name":"negative","type":"CONDITIONING","link":17},{"localized_name":"imagem_latente","name":"latent_image","type":"LATENT","link":19},{"localized_name":"semente","name":"seed","type":"INT","widget":{"name":"seed"},"link":null},{"localized_name":"passos","name":"steps","type":"INT","widget":{"name":"steps"},"link":null},{"localized_name":"cfg","name":"cfg","type":"FLOAT","widget":{"name":"cfg"},"link":null},{"localized_name":"nome_do_sampler","name":"sampler_name","type":"COMBO","widget":{"name":"sampler_name"},"link":null},{"localized_name":"agendador","name":"scheduler","type":"COMBO","widget":{"name":"scheduler"},"link":null},{"localized_name":"denoise","name":"denoise","type":"FLOAT","widget":{"name":"denoise"},"link":null}],"outputs":[{"localized_name":"LATENT","name":"LATENT","type":"LATENT","slot_index":0,"links":[20]}],"title":"14. Gerador Unico (9 Steps)","properties":{"Node name for S&R":"KSampler"},"widgets_values":[200260777346269,"randomize",12,1,"euler","simple",1],"widgets_values_named":{"seed":200260777346269,"control_after_generate":"randomize","steps":12,"cfg":1,"sampler_name":"euler","scheduler":"simple","denoise":1}},{"id":15,"type":"VAEDecode","pos":[1561.8207219823603,213.65986811596693],"size":[220,60],"flags":{"collapsed":true},"order":16,"mode":0,"inputs":[{"localized_name":"amostras","name":"samples","type":"LATENT","link":20},{"localized_name":"vae","name":"vae","type":"VAE","link":6}],"outputs":[{"localized_name":"IMAGEM","name":"IMAGE","type":"IMAGE","slot_index":0,"links":[21,22]}],"title":"15. Decodificar Imagem","properties":{"Node name for S&R":"VAEDecode"}},{"id":16,"type":"PreviewImage","pos":[1819.6959704589833,-74.20800369262696],"size":[820,360],"flags":{},"order":17,"mode":0,"inputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","link":21}],"outputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","slot_index":0,"links":[]}],"title":"16. Visualizador Character Sheet","properties":{"Node name for S&R":"PreviewImage"},"widgets_values":[],"widgets_values_named":{}},{"id":17,"type":"TacticsExportCharacter2D","pos":[1823.8152426706288,394.9271148932952],"size":[320,98],"flags":{},"order":18,"mode":0,"inputs":[{"localized_name":"meta_personagem","name":"meta_personagem","type":"STRING","link":45},{"localized_name":"character_sheet","name":"character_sheet","type":"IMAGE","link":22},{"localized_name":"aprovar_exportacao","name":"aprovar_exportacao","type":"BOOLEAN","widget":{"name":"aprovar_exportacao"},"link":null}],"outputs":[{"localized_name":"status_saida","name":"status_saida","type":"STRING","slot_index":0,"links":[]},{"localized_name":"concept_full_path","name":"concept_full_path","type":"STRING","links":null},{"localized_name":"concept_full_image","name":"concept_full_image","type":"IMAGE","links":null}],"title":"17. Exportar Pacote 2D->3D","properties":{"Node name for S&R":"TacticsExportCharacter2D"},"widgets_values":[null,null],"widgets_values_named":{"aprovar_exportacao":null,"Aprovar Exportação":null}},{"id":24,"type":"PrimitiveStringMultiline","pos":[-340.88487328387373,91.68601305653954],"size":[407.1635836705872,346.94297171909176],"flags":{},"order":6,"mode":0,"inputs":[{"localized_name":"valor","name":"value","type":"STRING","widget":{"name":"value"},"link":null}],"outputs":[{"localized_name":"TEXTO","name":"STRING","type":"STRING","links":[27]}],"title":"Descricao do Personagem (Editavel)","properties":{"Node name for S&R":"PrimitiveStringMultiline"},"widgets_values":["3D stylized anime game character model of TesteBraid (F), athletic feminine dark fantasy unarmed novice fighter, vibrant copper-orange ginger hair with neat straight bangs and a single long thick braided plait sweeping backward in an open arc away from the shoulders and back down to mid-back level, wide visible empty #808080 background gap separating the entire length of the braid from the spine in side view, warm fair peach skin, amber-brown eyes, calm neutral expression, fitted sleeveless dark slate-blue tunic top with clean plunging neckline showing natural bust contour, fitted matte charcoal-black pants, simple brown leather waist belt, smooth brown leather bracers and fitted knee-high boots without loose cuffs or pouches, unarmed stylized mitten hands held comfortably away from torso in wide A-pose\n"],"widgets_values_named":{"value":"3D stylized anime game character model of TesteBraid (F), athletic feminine dark fantasy unarmed novice fighter, vibrant copper-orange ginger hair with neat straight bangs and a single long thick braided plait sweeping backward in an open arc away from the shoulders and back down to mid-back level, wide visible empty #808080 background gap separating the entire length of the braid from the spine in side view, warm fair peach skin, amber-brown eyes, calm neutral expression, fitted sleeveless dark slate-blue tunic top with clean plunging neckline showing natural bust contour, fitted matte charcoal-black pants, simple brown leather waist belt, smooth brown leather bracers and fitted knee-high boots without loose cuffs or pouches, unarmed stylized mitten hands held comfortably away from torso in wide A-pose\n"}},{"id":25,"type":"StringConcatenate","pos":[177.85210990557079,367.26845830988725],"size":[400,200],"flags":{"collapsed":true},"order":11,"mode":0,"inputs":[{"localized_name":"string_a","name":"string_a","type":"STRING","widget":{"name":"string_a"},"link":27},{"localized_name":"string_b","name":"string_b","type":"STRING","widget":{"name":"string_b"},"link":28},{"localized_name":"delimitador","name":"delimiter","type":"STRING","widget":{"name":"delimiter"},"link":null}],"outputs":[{"localized_name":"TEXTO","name":"STRING","type":"STRING","links":[29,44]}],"properties":{"Node name for S&R":"StringConcatenate"},"widgets_values":["","",", "],"widgets_values_named":{"string_a":"","string_b":"","delimiter":", "}},{"id":26,"type":"LoadImage","pos":[394.15337016803954,767.6009634683393],"size":[346.666935125,326],"flags":{},"order":7,"mode":0,"inputs":[{"localized_name":"imagem","name":"image","type":"COMBO","widget":{"name":"image"},"link":null},{"localized_name":"escolher arquivo para enviar","name":"upload","type":"IMAGEUPLOAD","widget":{"name":"upload"},"link":null}],"outputs":[{"localized_name":"IMAGEM","name":"IMAGE","type":"IMAGE","links":[58]},{"localized_name":"MÁSCARA","name":"MASK","type":"MASK","links":[]}],"properties":{"Node name for S&R":"LoadImage"},"widgets_values":["Template_Master_F (1).png","image"],"widgets_values_named":{"image":"Template_Master_F (1).png","upload":"image"}},{"id":52,"type":"PrimitiveString","pos":[800.659282313198,772.185452513374],"size":[270,58],"flags":{},"order":8,"mode":0,"inputs":[{"localized_name":"valor","name":"value","type":"STRING","widget":{"name":"value"},"link":null}],"outputs":[{"localized_name":"TEXTO","name":"STRING","type":"STRING","links":[43]}],"properties":{"Node name for S&R":"PrimitiveString"},"widgets_values":["Teste|F"],"widgets_values_named":{"value":"Teste|F"}},{"id":53,"type":"StringConcatenate","pos":[1245.681056075469,433.49826885997754],"size":[400,200],"flags":{"collapsed":true},"order":14,"mode":0,"inputs":[{"localized_name":"string_a","name":"string_a","type":"STRING","widget":{"name":"string_a"},"link":43},{"localized_name":"string_b","name":"string_b","type":"STRING","widget":{"name":"string_b"},"link":44},{"localized_name":"delimitador","name":"delimiter","type":"STRING","widget":{"name":"delimiter"},"link":null}],"outputs":[{"localized_name":"TEXTO","name":"STRING","type":"STRING","links":[45]}],"properties":{"Node name for S&R":"StringConcatenate"},"widgets_values":["","","|"],"widgets_values_named":{"string_a":"","string_b":"","delimiter":"|"}}],"links":[[1,1,0,2,0,"MODEL"],[2,2,0,12,0,"MODEL"],[3,3,0,10,0,"CLIP"],[4,3,0,11,0,"CLIP"],[5,4,0,12,2,"VAE"],[6,4,0,15,1,"VAE"],[7,5,0,12,1,"MODEL_PATCH"],[16,10,0,14,1,"CONDITIONING"],[17,11,0,14,2,"CONDITIONING"],[18,12,0,14,0,"MODEL"],[19,13,0,14,3,"LATENT"],[20,14,0,15,0,"LATENT"],[21,15,0,16,0,"IMAGE"],[22,15,0,17,1,"IMAGE"],[27,24,0,25,0,"STRING"],[28,8,0,25,1,"STRING"],[29,25,0,10,1,"STRING"],[43,52,0,53,0,"STRING"],[44,25,0,53,1,"STRING"],[45,53,0,17,0,"STRING"],[58,26,0,12,3,"IMAGE"]],"groups":[],"config":{},"extra":{"ds":{"scale":1.2284597357367242,"offset":[-843.1538765890643,267.5177478343083]}},"version":0.4}
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows\Workflow_3D_01_Malha_Base.json
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows
+================================================================================
+{"id":"c2b6ea13-c43e-438d-a0a0-b163ec15063e","revision":0,"last_node_id":18,"last_link_id":9,"nodes":[{"id":1,"type":"LoadHunyuan3DModel","pos":[-118.3529124540438,-7.058823529411651],"size":[260,60],"flags":{},"order":0,"mode":0,"inputs":[],"outputs":[{"localized_name":"model","name":"model","type":"MODEL","slot_index":0,"links":[1]}],"title":"1. Carregar Modelo Hunyuan3D","properties":{"Node name for S&R":"LoadHunyuan3DModel"}},{"id":2,"type":"LoadHunyuan3DImage","pos":[-160,210],"size":[310,330],"flags":{},"order":1,"mode":0,"inputs":[{"localized_name":"image_path","name":"image_path","type":"COMBO","widget":{"name":"image_path"},"link":null},{"localized_name":"remove_bg","name":"remove_bg","type":"BOOLEAN","widget":{"name":"remove_bg"},"link":null}],"outputs":[{"localized_name":"image","name":"image","type":"IMAGE","slot_index":0,"links":[2]},{"localized_name":"preview","name":"preview","type":"IMAGE","slot_index":1,"links":[3]},{"localized_name":"image_full_path","name":"image_full_path","type":"STRING","slot_index":2,"links":[]}],"title":"2. Carregar Sheet 2D (Concept_Full)","properties":{"Node name for S&R":"LoadHunyuan3DImage"},"widgets_values":["03_WIP/Teste_F/Concept_Full_Teste_F.png",true],"widgets_values_named":{"image_path":"03_WIP/Teste_F/Concept_Full_Teste_F.png","remove_bg":true}},{"id":12,"type":"PreviewImage","pos":[380,470],"size":[227.5396484375,246],"flags":{},"order":3,"mode":0,"inputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","link":3}],"outputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","links":[]}],"title":"2b. Preview Sheet 2D","properties":{"Node name for S&R":"PreviewImage"},"widgets_values":[],"widgets_values_named":{}},{"id":3,"type":"Hunyuan3DShapeGeneration","pos":[372.7529727711397,39.294117647058854],"size":[312.968359375,140],"flags":{},"order":2,"mode":0,"inputs":[{"localized_name":"model","name":"model","type":"MODEL","link":1},{"localized_name":"image","name":"image","type":"IMAGE","link":2},{"localized_name":"octree_resolution","name":"octree_resolution","type":"INT","widget":{"name":"octree_resolution"},"link":null},{"localized_name":"steps","name":"steps","type":"INT","widget":{"name":"steps"},"link":null},{"localized_name":"guidance_scale","name":"guidance_scale","type":"FLOAT","widget":{"name":"guidance_scale"},"link":null}],"outputs":[{"localized_name":"mesh_untextured","name":"mesh_untextured","type":"HY3D_MESH","slot_index":0,"links":[4]}],"title":"3. Escultura 3D Maxima (Malha Pura .obj)","properties":{"Node name for S&R":"Hunyuan3DShapeGeneration"},"widgets_values":[384,50,7.5],"widgets_values_named":{"octree_resolution":384,"steps":50,"guidance_scale":7.5}},{"id":4,"type":"TacticsFreeVRAM","pos":[380,260],"size":[310,80],"flags":{},"order":4,"mode":0,"inputs":[{"localized_name":"passthrough","name":"passthrough","type":"*","link":4}],"outputs":[{"localized_name":"passthrough","name":"passthrough","type":"*","slot_index":0,"links":[5]}],"title":"4. Liberar VRAM + RAM (Pos-Escultura)","properties":{"Node name for S&R":"TacticsFreeVRAM"}},{"id":5,"type":"TacticsBlenderAutoFix","pos":[773.1293801700366,35.85882747874542],"size":[330,180],"flags":{},"order":5,"mode":0,"inputs":[{"localized_name":"mesh_path","name":"mesh_path","type":"STRING","widget":{"name":"mesh_path"},"link":5},{"localized_name":"merge_distance","name":"merge_distance","type":"FLOAT","widget":{"name":"merge_distance"},"link":null},{"localized_name":"smooth_iterations","name":"smooth_iterations","type":"INT","widget":{"name":"smooth_iterations"},"link":null},{"localized_name":"target_height_m","name":"target_height_m","type":"FLOAT","widget":{"name":"target_height_m"},"link":null},{"localized_name":"gender","name":"gender","type":"COMBO","widget":{"name":"gender"},"link":null}],"outputs":[{"localized_name":"clean_obj_path","name":"clean_obj_path","type":"STRING","slot_index":0,"links":[6,7]},{"localized_name":"mesh_report","name":"mesh_report","type":"STRING","slot_index":1,"links":[]}],"title":"5. Blender: Arremate & Simetria (.obj Z-up)","properties":{"Node name for S&R":"TacticsBlenderAutoFix"},"widgets_values":["J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh.obj",0.001,3,1.35,"F"],"widgets_values_named":{"mesh_path":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh.obj","merge_distance":0.001,"smooth_iterations":3,"target_height_m":1.35,"gender":"F"}},{"id":6,"type":"TacticsInspectAndExport3D","pos":[1206.9648006663601,230],"size":[529.0852620921421,222],"flags":{},"order":6,"mode":0,"inputs":[{"localized_name":"final_rigged_glb","name":"final_rigged_glb","shape":7,"type":"STRING","link":6},{"localized_name":"pipeline_report","name":"pipeline_report","shape":7,"type":"STRING","link":null},{"localized_name":"modo_apenas_preview","name":"modo_apenas_preview","type":"BOOLEAN","widget":{"name":"modo_apenas_preview"},"link":null},{"localized_name":"arquivo_existente","name":"arquivo_existente","type":"COMBO","widget":{"name":"arquivo_existente"},"link":null},{"localized_name":"animacao_preview","name":"animacao_preview","type":"COMBO","widget":{"name":"animacao_preview"},"link":null},{"localized_name":"nome_arquivo","name":"nome_arquivo","type":"STRING","widget":{"name":"nome_arquivo"},"link":null}],"outputs":[{"localized_name":"malha","name":"malha","type":"MESH","slot_index":0,"links":[9]}],"title":"6. Visualizador 3D (Aprovar Malha Branca)","properties":{"Node name for S&R":"TacticsInspectAndExport3D"},"widgets_values":[false,"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix.obj","Idle","TesteBraid_F_branco",null,null,null],"widgets_values_named":{"modo_apenas_preview":false,"arquivo_existente":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh.obj","animacao_preview":"Idle","nome_arquivo":"TesteBraid_F_branco","CARREGAR NO VISOR 3D":null,"INSPECIONAR ANIMAÇÃO (BLENDER)":null,"EXPORTAR GLB FINAL":null}},{"id":7,"type":"TacticsFreeVRAM","pos":[1245.2706514246322,29.64704895019533],"size":[390.75281479779414,103.81177655388325],"flags":{},"order":7,"mode":0,"inputs":[{"localized_name":"passthrough","name":"passthrough","type":"*","link":7}],"outputs":[{"localized_name":"passthrough","name":"passthrough","type":"*","slot_index":0,"links":[]}],"title":"7. Liberar VRAM + RAM (Encerramento)","properties":{"Node name for S&R":"TacticsFreeVRAM"}},{"id":17,"type":"SaveGLB","pos":[1921.47459325114,20.67355938113282],"size":[833.7883300781241,741.5294907513783],"flags":{},"order":8,"mode":0,"inputs":[{"localized_name":"malha","name":"mesh","type":"MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D","link":9},{"localized_name":"prefixo_do_arquivo","name":"filename_prefix","type":"STRING","widget":{"name":"filename_prefix"},"link":null},{"localized_name":"imagem","name":"image","type":"PREVIEW_3D","widget":{"name":"image"},"link":null}],"outputs":[],"properties":{"Camera Config":{"cameraType":"perspective","fov":75,"state":{"position":{"x":-0.8237688571873515,"y":0.2673273706369968,"z":0.5772706725356588},"target":{"x":-0.10238123951027825,"y":0.2579844063202832,"z":-0.5638175079581581},"zoom":1,"cameraType":"perspective","quaternion":{"x":-0.003323750239570407,"y":-0.2781578199550073,"z":-0.0009625185430217567,"w":0.9605291528320612},"fov":75,"aspect":1.375,"near":0.01,"far":10000,"frustum":{"left":-5,"right":5,"top":5,"bottom":-5}}},"Last Time Model File":"3d/ComfyUI_00004_.glb","Last Time Model Folder":"output","Light Config":{"intensity":3,"hdri":{"enabled":false,"hdriPath":"","showAsBackground":false,"intensity":1}},"Scene Config":{"showGrid":true,"backgroundColor":"#282828","backgroundImage":"","backgroundRenderMode":"tiled","models":[{"position":{"x":0,"y":0,"z":0},"quaternion":{"x":0,"y":0,"z":0,"w":1},"scale":{"x":1,"y":1,"z":1}}]},"Model Config":{"upDirection":"original","materialMode":"original","showSkeleton":false,"gizmo":{"enabled":false,"mode":"translate","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1}}}},"widgets_values":["3d/ComfyUI",""],"widgets_values_named":{"filename_prefix":"3d/ComfyUI","image":""}}],"links":[[1,1,0,3,0,"MODEL"],[2,2,0,3,1,"IMAGE"],[3,2,1,12,0,"IMAGE"],[4,3,0,4,0,"HY3D_MESH"],[5,4,0,5,0,"STRING"],[6,5,0,6,0,"STRING"],[7,5,0,7,0,"*"],[9,6,0,17,0,"MESH"]],"groups":[],"config":{},"extra":{"ds":{"scale":1.505826850000007,"offset":[198.72818817978043,-258.1814465902917]}},"version":0.4}
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows\Workflow_3D_02_Pintura_2K.json
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows
+================================================================================
+{"id":"9b7f70be-6dc9-45fd-b3f1-3339966a068c","revision":0,"last_node_id":14,"last_link_id":10,"nodes":[{"id":1,"type":"LoadHunyuan3DImage","pos":[-92.4046393899354,195.4917582792393],"size":[310,330],"flags":{},"order":0,"mode":0,"inputs":[{"localized_name":"image_path","name":"image_path","type":"COMBO","widget":{"name":"image_path"},"link":null},{"localized_name":"remove_bg","name":"remove_bg","type":"BOOLEAN","widget":{"name":"remove_bg"},"link":null}],"outputs":[{"localized_name":"image","name":"image","type":"IMAGE","slot_index":0,"links":[]},{"localized_name":"preview","name":"preview","type":"IMAGE","slot_index":1,"links":[1]},{"localized_name":"image_full_path","name":"image_full_path","type":"STRING","slot_index":2,"links":[8]}],"title":"1. Carregar Sheet 2D (Concept_Full)","properties":{"Node name for S&R":"LoadHunyuan3DImage"},"widgets_values":["03_WIP/Teste_F/Concept_Full_Teste_F.png",true],"widgets_values_named":{"image_path":"03_WIP/Teste_F/Concept_Full_Teste_F.png","remove_bg":true}},{"id":12,"type":"PreviewImage","pos":[440.42783359792713,279.1443915545633],"size":[403.7963851520718,295.5187492166607],"flags":{},"order":1,"mode":0,"inputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","link":1}],"outputs":[{"localized_name":"imagens","name":"images","type":"IMAGE","links":[]}],"title":"1b. Preview Sheet 2D","properties":{"Node name for S&R":"PreviewImage"},"widgets_values":[],"widgets_values_named":{}},{"id":2,"type":"TacticsPaint2XViews","pos":[452.51332981701194,50.58823203020556],"size":[376.6177734375,122],"flags":{},"order":2,"mode":0,"inputs":[{"localized_name":"concept_sheet_path","name":"concept_sheet_path","shape":7,"type":"STRING","link":null},{"localized_name":"clean_obj_path","name":"clean_obj_path","type":"COMBO","widget":{"name":"clean_obj_path"},"link":null},{"localized_name":"views_2x_dir","name":"views_2x_dir","type":"STRING","widget":{"name":"views_2x_dir"},"link":8}],"outputs":[{"localized_name":"painted_obj_path","name":"painted_obj_path","type":"STRING","slot_index":0,"links":[3]},{"localized_name":"preview_mesh","name":"preview_mesh","type":"MESH","slot_index":1,"links":[]},{"localized_name":"paint_report","name":"paint_report","type":"STRING","slot_index":2,"links":[]}],"title":"2. Blender: Fatiar 2X & Pintura Z-Buffer (.obj + .mtl)","properties":{"Node name for S&R":"TacticsPaint2XViews"},"widgets_values":["J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix.obj","J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d"],"widgets_values_named":{"clean_obj_path":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix.obj","views_2x_dir":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d"}},{"id":3,"type":"TacticsInspectAndExport3D","pos":[1062.36432426575,39.76046472233252],"size":[454.0107212984626,242.9946785177143],"flags":{},"order":3,"mode":0,"inputs":[{"localized_name":"final_rigged_glb","name":"final_rigged_glb","shape":7,"type":"STRING","link":3},{"localized_name":"pipeline_report","name":"pipeline_report","shape":7,"type":"STRING","link":null},{"localized_name":"modo_apenas_preview","name":"modo_apenas_preview","type":"BOOLEAN","widget":{"name":"modo_apenas_preview"},"link":null},{"localized_name":"arquivo_existente","name":"arquivo_existente","type":"COMBO","widget":{"name":"arquivo_existente"},"link":null},{"localized_name":"animacao_preview","name":"animacao_preview","type":"COMBO","widget":{"name":"animacao_preview"},"link":null},{"localized_name":"nome_arquivo","name":"nome_arquivo","type":"STRING","widget":{"name":"nome_arquivo"},"link":null}],"outputs":[{"localized_name":"malha","name":"malha","type":"MESH","slot_index":0,"links":[10]}],"title":"3. Visualizador 3D (Aprovar Pintura 2K)","properties":{"Node name for S&R":"TacticsInspectAndExport3D"},"widgets_values":[false,"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix_painted2x.obj","Idle","TesteBraid_F_pintado",null,null,null],"widgets_values_named":{"modo_apenas_preview":false,"arquivo_existente":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix_painted2x.obj","animacao_preview":"Idle","nome_arquivo":"TesteBraid_F_pintado","CARREGAR NO VISOR 3D":null,"INSPECIONAR ANIMAÇÃO (BLENDER)":null,"EXPORTAR GLB FINAL":null}},{"id":13,"type":"SaveGLB","pos":[1720.802435316523,1.653011310935576],"size":[1233.6755544433577,886.2261747185197],"flags":{},"order":4,"mode":0,"inputs":[{"localized_name":"malha","name":"mesh","type":"MESH,FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_OBJ,FILE_3D_FBX,FILE_3D_STL,FILE_3D_USDZ,FILE_3D_PLY,FILE_3D_SPLAT,FILE_3D_SPZ,FILE_3D_KSPLAT,FILE_3D_SPLAT_ANY,FILE_3D_POINT_CLOUD_ANY,FILE_3D","link":10},{"localized_name":"prefixo_do_arquivo","name":"filename_prefix","type":"STRING","widget":{"name":"filename_prefix"},"link":null},{"localized_name":"imagem","name":"image","type":"PREVIEW_3D","widget":{"name":"image"},"link":null}],"outputs":[],"properties":{"Camera Config":{"cameraType":"perspective","fov":75,"state":{"position":{"x":-1.9377914764414248,"y":0.14754433295883174,"z":1.408308900082506},"target":{"x":0,"y":0.675000011920929,"z":0},"zoom":1,"cameraType":"perspective","quaternion":{"x":0.09636796735005679,"y":-0.4512645708815691,"z":0.049093303046063845,"w":0.8858122541102709},"fov":75,"aspect":1.6494565217391304,"near":0.01,"far":10000,"frustum":{"left":-5,"right":5,"top":5,"bottom":-5}}},"Last Time Model File":"3d/ComfyUI_00003_.glb","Last Time Model Folder":"output","Light Config":{"intensity":3,"hdri":{"enabled":false,"hdriPath":"","showAsBackground":false,"intensity":1}},"Scene Config":{"showGrid":true,"backgroundColor":"#282828","backgroundImage":"","backgroundRenderMode":"tiled","models":[{"position":{"x":0,"y":0,"z":0},"quaternion":{"x":0,"y":0,"z":0,"w":1},"scale":{"x":1,"y":1,"z":1}}]},"Model Config":{"upDirection":"original","materialMode":"original","showSkeleton":false,"gizmo":{"enabled":false,"mode":"translate","position":{"x":0,"y":0,"z":0},"rotation":{"x":0,"y":0,"z":0},"scale":{"x":1,"y":1,"z":1}}}},"widgets_values":["3d/ComfyUI",""],"widgets_values_named":{"filename_prefix":"3d/ComfyUI","image":""}}],"links":[[1,1,1,12,0,"IMAGE"],[3,2,0,3,0,"STRING"],[8,1,2,2,2,"STRING"],[10,3,0,13,0,"MESH"]],"groups":[],"config":{},"extra":{"ds":{"scale":0.9350000000000026,"offset":[-87.43534378973277,178.4419082927194]}},"version":0.4}
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows\Workflow_3D_03_AutoRig_Dual.json
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\user\default\workflows
+================================================================================
+{"id":"21189ee8-ae58-423c-8187-72cf1f61d7af","revision":0,"last_node_id":2,"last_link_id":2,"nodes":[{"id":1,"type":"TacticsBlenderAutoRig","pos":[60,60],"size":[347.093359375,140],"flags":{},"order":0,"mode":0,"inputs":[{"localized_name":"mesh_path","name":"mesh_path","type":"COMBO","widget":{"name":"mesh_path"},"link":null},{"localized_name":"target_height_m","name":"target_height_m","type":"FLOAT","widget":{"name":"target_height_m"},"link":null},{"localized_name":"gender","name":"gender","type":"COMBO","widget":{"name":"gender"},"link":null}],"outputs":[{"localized_name":"rigged_glb_path","name":"rigged_glb_path","type":"STRING","slot_index":0,"links":[1]},{"localized_name":"rig_report","name":"rig_report","type":"STRING","slot_index":1,"links":[2]}],"title":"1. Blender: Auto-Rigging & 14 Animacoes (.glb)","properties":{"Node name for S&R":"TacticsBlenderAutoRig"},"widgets_values":["J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix_painted2x.obj",1.35,"F"],"widgets_values_named":{"mesh_path":"J:\\TacticsPVP_Art\\AI\\ComfyUI\\output\\hunyuan3d\\untextured_mesh_autofix_painted2x.obj","target_height_m":1.35,"gender":"F"}},{"id":2,"type":"TacticsInspectAndExport3D","pos":[480,60],"size":[460,480],"flags":{},"order":1,"mode":0,"inputs":[{"localized_name":"final_rigged_glb","name":"final_rigged_glb","shape":7,"type":"STRING","link":1},{"localized_name":"pipeline_report","name":"pipeline_report","shape":7,"type":"STRING","link":2},{"localized_name":"modo_apenas_preview","name":"modo_apenas_preview","type":"BOOLEAN","widget":{"name":"modo_apenas_preview"},"link":null},{"localized_name":"arquivo_existente","name":"arquivo_existente","type":"COMBO","widget":{"name":"arquivo_existente"},"link":null},{"localized_name":"animacao_preview","name":"animacao_preview","type":"COMBO","widget":{"name":"animacao_preview"},"link":null},{"localized_name":"nome_arquivo","name":"nome_arquivo","type":"STRING","widget":{"name":"nome_arquivo"},"link":null}],"outputs":[{"localized_name":"malha","name":"malha","type":"MESH","slot_index":0,"links":[]}],"title":"2. Visualizador 3D & Exportar Godot (.glb)","properties":{"Node name for S&R":"TacticsInspectAndExport3D"},"widgets_values":[false,"(Aguardar Geracao 3D)","Idle","TesteBraid_F",null,null,null],"widgets_values_named":{"modo_apenas_preview":false,"arquivo_existente":"(Aguardar Geracao 3D)","animacao_preview":"Idle","nome_arquivo":"TesteBraid_F","CARREGAR NO VISOR 3D":null,"INSPECIONAR ANIMAÇÃO (BLENDER)":null,"EXPORTAR GLB FINAL":null}}],"links":[[1,1,0,2,0,"STRING"],[2,1,1,2,1,"STRING"]],"groups":[],"config":{},"extra":{"ds":{"scale":0.7727272727272738,"offset":[676.218389039308,148.36710105038054]}},"version":0.4}
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\ComfyUI-Hunyuan3D-2.1\nodes.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\ComfyUI-Hunyuan3D-2.1
+================================================================================
+0001: import sys, os, gc, shutil
+0002: NODE_DIR = os.path.dirname(os.path.abspath(__file__))
+0003: for sub in ['', 'hy3dshape', 'hy3dpaint']:
+0004:     sp = os.path.join(NODE_DIR, sub)
+0005:     if os.path.isdir(sp) and sp not in sys.path:
+0006:         sys.path.insert(0, sp)
+0007: import hy3dshape
+0008: sys.modules['hy3dgen'] = hy3dshape
+0009: sys.modules['hy3dgen.shapegen'] = hy3dshape
+0010: 
+0011: import cv2, numpy as np, torch, trimesh
+0012: torch.backends.cuda.matmul.allow_tf32 = True
+0013: torch.backends.cudnn.allow_tf32 = True
+0014: from PIL import Image, ImageOps
+0015: from rembg import remove
+0016: import comfy.utils
+0017: 
+0018: def _clean_single_view(pil_img, save_path, target_h=680, save_2x_path=None):
+0019:     arr = np.array(remove(pil_img.convert("RGBA")), dtype=np.uint8)
+0020:     arr[:, :, :3] = np.clip(np.power(np.clip(arr[:, :, :3].astype(np.float32) / 255.0, 0.0, 1.0), 0.92) * 255.0, 0, 255).astype(np.uint8)
+0021:     alpha = cv2.erode(arr[:, :, 3], np.ones((3, 3), np.uint8), iterations=1)
+0022:     mask_fg = alpha > 200
+0023:     if np.any(mask_fg) and not np.all(mask_fg):
+0024:         from scipy.ndimage import distance_transform_edt
+0025:         _, (iy, ix) = distance_transform_edt(~mask_fg, return_indices=True)
+0026:         arr[:, :, :3] = arr[iy, ix, :3]
+0027:     arr[:, :, 3] = np.where(mask_fg, 255, 0).astype(np.uint8)
+0028:     ys, xs = np.where(mask_fg)
+0029:     if len(ys) > 0 and len(xs) > 0:
+0030:         crop = arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+0031:         ch, cw = crop.shape.__getitem__(0), crop.shape.__getitem__(1)
+0032:         if save_2x_path:
+0033:             h2, w2 = ch * 2, cw * 2
+0034:             up = cv2.resize(crop, (w2, h2), interpolation=cv2.INTER_LANCZOS4)
+0035:             blur = cv2.GaussianBlur(up[:, :, :3], (0, 0), 1.0)
+0036:             up[:, :, :3] = np.clip(cv2.addWeighted(up[:, :, :3], 1.25, blur, -0.25, 0), 0, 255).astype(np.uint8)
+0037:             sq2 = max(h2, w2) + int(max(h2, w2) * 0.08)
+0038:             c2 = np.zeros((sq2, sq2, 4), dtype=np.uint8)
+0039:             y0_2, x0_2 = (sq2 - h2) // 2, (sq2 - w2) // 2
+0040:             c2[y0_2:y0_2 + h2, x0_2:x0_2 + w2] = up
+0041:             Image.fromarray(c2, "RGBA").save(save_2x_path)
+0042:         scale = float(target_h) / float(max(ch, 1))
+0043:         nh = max(1, int(round(ch * scale)))
+0044:         nw = max(1, int(round(cw * scale)))
+0045:         resized = cv2.resize(crop, (nw, nh), interpolation=cv2.INTER_AREA if scale < 1.0 else cv2.INTER_CUBIC)
+0046:         sq = max(nh, nw) + int(max(nh, nw) * 0.08)
+0047:         canvas = np.zeros((sq, sq, 4), dtype=np.uint8)
+0048:         y0, x0 = (sq - nh) // 2, (sq - nw) // 2
+0049:         canvas[y0:y0 + nh, x0:x0 + nw] = resized
+0050:         Image.fromarray(canvas, "RGBA").save(save_path)
+0051:     else:
+0052:         Image.fromarray(arr, "RGBA").save(save_path)
+0053:         if save_2x_path:
+0054:             Image.fromarray(arr, "RGBA").save(save_2x_path)
+0055:     return save_path
+0056: 
+0057: class LoadHunyuan3DModel:
+0058:     @classmethod
+0059:     def INPUT_TYPES(s): return {"required": {}}
+0060:     RETURN_TYPES = ("MODEL",); RETURN_NAMES = ("model",); FUNCTION = "load_model"; CATEGORY = "Hunyuan3D-2.1"
+0061:     def load_model(self):
+0062:         return ("LAZY_HY3D_MODEL",)
+0063: 
+0064: class LoadHunyuan3DImage:
+0065:     @classmethod
+0066:     def _scan_images(s):
+0067:         roots = [r"J:\TacticsPVP_Art\Characters\03_WIP", r"J:\TacticsPVP_Art\Characters\Portraits", r"J:\TacticsPVP_Art\Arenas"]
+0068:         items = list()
+0069:         for root in roots:
+0070:             if os.path.isdir(root):
+0071:                 tag = os.path.basename(root)
+0072:                 for dp, _, fns in os.walk(root):
+0073:                     for fn in sorted(fns):
+0074:                         if fn.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+0075:                             items.append(f"{tag}/{os.path.relpath(os.path.join(dp, fn), root).replace(chr(92), '/')}")
+0076:         return items if items else list(("03_WIP/Lutador_F/Concept_Full_Lutador_F.png",))
+0077:     @classmethod
+0078:     def INPUT_TYPES(s): return {"required": {"image_path": (s._scan_images(),), "remove_bg": ("BOOLEAN", {"default": True})}}
+0079:     @classmethod
+0080:     def IS_CHANGED(s, image_path, remove_bg=True): return f"{image_path}_{remove_bg}"
+0081:     RETURN_TYPES = ("IMAGE", "IMAGE", "STRING"); RETURN_NAMES = ("image", "preview", "image_full_path"); FUNCTION = "input_image"; CATEGORY = "Hunyuan3D-2.1"
+0082:     def input_image(self, image_path, remove_bg=True):
+0083:         roots = {"03_WIP": r"J:\TacticsPVP_Art\Characters\03_WIP", "Portraits": r"J:\TacticsPVP_Art\Characters\Portraits", "Arenas": r"J:\TacticsPVP_Art\Arenas"}
+0084:         resolved = image_path
+0085:         if "/" in image_path:
+0086:             prefix, rest = image_path.split("/", 1)
+0087:             if prefix in roots and os.path.exists(os.path.join(roots.__getitem__(prefix), rest.replace("/", os.sep))):
+0088:                 resolved = os.path.join(roots.__getitem__(prefix), rest.replace("/", os.sep))
+0089:         raw_img = Image.open(resolved).convert("RGB")
+0090:         prev = torch.from_numpy(np.array(raw_img).astype(np.float32) / 255.0).unsqueeze(0)
+0091:         out_dir = os.path.join(os.path.dirname(os.path.dirname(NODE_DIR)), "output", "hunyuan3d")
+0092:         os.makedirs(out_dir, exist_ok=True)
+0093:         w, h = raw_img.size
+0094:         if w >= int(h * 1.4):
+0095:             third = w // 3
+0096:             v_left = raw_img.crop((third, 0, third * 2, h))
+0097:             views_raw = {"front": raw_img.crop((0, 0, third, h)), "left": v_left, "back": raw_img.crop((third * 2, 0, w, h)), "right": ImageOps.mirror(v_left)}
+0098:             views_clean = {}
+0099:             for k, v_img in views_raw.items():
+0100:                 vp = os.path.join(out_dir, f"input_{k}_nobg.png")
+0101:                 vp2x = os.path.join(out_dir, f"input_{k}_2x.png")
+0102:                 if remove_bg:
+0103:                     views_clean.__setitem__(k, _clean_single_view(v_img, vp, target_h=680, save_2x_path=vp2x))
+0104:                 else:
+0105:                     v_img.save(vp)
+0106:                     v_img.resize((v_img.width * 2, v_img.height * 2), Image.Resampling.LANCZOS).save(vp2x)
+0107:                     views_clean.__setitem__(k, vp)
+0108:             return (views_clean, prev, resolved)
+0109:         if remove_bg and os.path.exists(resolved):
+0110:             return (_clean_single_view(raw_img, os.path.join(out_dir, "input_nobg.png"), target_h=680, save_2x_path=os.path.join(out_dir, "input_front_2x.png")), prev, resolved)
+0111:         return (resolved, prev, resolved)
+0112: 
+0113: class Hunyuan3DShapeGeneration:
+0114:     @classmethod
+0115:     def INPUT_TYPES(s):
+0116:         return {
+0117:             "required": {
+0118:                 "model": ("MODEL",),
+0119:                 "image": ("IMAGE",),
+0120:                 "octree_resolution": ("INT", {"default": 384, "min": 256, "max": 512, "step": 64}),
+0121:                 "steps": ("INT", {"default": 50, "min": 20, "max": 75, "step": 5}),
+0122:                 "guidance_scale": ("FLOAT", {"default": 7.5, "min": 3.0, "max": 12.0, "step": 0.5}),
+0123:             }
+0124:         }
+0125:     RETURN_TYPES = ("HY3D_MESH",); RETURN_NAMES = ("mesh_untextured",); FUNCTION = "generate"; CATEGORY = "Hunyuan3D-2.1"
+0126:     def generate(self, model, image, octree_resolution=384, steps=50, guidance_scale=7.5):
+0127:         from hy3dshape.pipelines import Hunyuan3DDiTFlowMatchingPipeline
+0128:         pbar = comfy.utils.ProgressBar(3); pbar.update_absolute(1, 3)
+0129:         mv_root = r"J:\TacticsPVP_Art\AI\hy3dgen_cache\tencent\Hunyuan3D-2mv"
+0130:         if isinstance(image, dict) and os.path.isdir(os.path.join(mv_root, "hunyuan3d-dit-v2-mv")):
+0131:             shape_img = {k: v for k, v in image.items() if k in ("front", "left", "back", "right")}
+0132:             active_model = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(mv_root, subfolder="hunyuan3d-dit-v2-mv", local_files_only=True)
+0133:         else:
+0134:             shape_img = image.get("front") if isinstance(image, dict) else image
+0135:             active_model = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained("tencent/Hunyuan3D-2.1", subfolder="hunyuan3d-dit-v2-1", local_files_only=True)
+0136:         if hasattr(active_model, "to"): active_model.to("cuda")
+0137:         m = active_model(image=shape_img, octree_resolution=int(octree_resolution), num_inference_steps=int(steps), guidance_scale=float(guidance_scale))
+0138:         if isinstance(m, (list, tuple)): m = m.__getitem__(0)
+0139:         pbar.update_absolute(2, 3)
+0140:         out_dir = os.path.join(os.path.dirname(os.path.dirname(NODE_DIR)), "output", "hunyuan3d")
+0141:         os.makedirs(out_dir, exist_ok=True)
+0142:         mp_out = os.path.join(out_dir, "untextured_mesh.obj")
+0143:         try:
+0144:             parts = m.split(only_watertight=False)
+0145:             if len(parts) > 1: m = max(parts, key=lambda comp: len(comp.faces))
+0146:             m.update_faces(m.nondegenerate_faces()); m.update_faces(m.unique_faces())
+0147:             bmin, bmax = m.bounds.__getitem__(0), m.bounds.__getitem__(1)
+0148:             m.vertices -= [(bmin.__getitem__(0) + bmax.__getitem__(0)) * 0.5, bmin.__getitem__(1), (bmin.__getitem__(2) + bmax.__getitem__(2)) * 0.5]
+0149:             m.vertices *= (1.35 / max(float(bmax.__getitem__(1) - bmin.__getitem__(1)), 1e-4))
+0150:         except Exception as e:
+0151:             print(f"[Hunyuan3D-Shape] Aviso: {e}")
+0152:         m.export(mp_out)
+0153:         if hasattr(active_model, "to"): active_model.to("cpu")
+0154:         del active_model; gc.collect(); torch.cuda.empty_cache()
+0155:         pbar.update_absolute(3, 3)
+0156:         return (mp_out,)
+0157: 
+0158: NODE_CLASS_MAPPINGS = {"LoadHunyuan3DModel": LoadHunyuan3DModel, "LoadHunyuan3DImage": LoadHunyuan3DImage, "Hunyuan3DShapeGeneration": Hunyuan3DShapeGeneration}
+0159: NODE_DISPLAY_NAME_MAPPINGS = {"LoadHunyuan3DModel": "Load Hunyuan3D Model", "LoadHunyuan3DImage": "Load Hunyuan3D Image", "Hunyuan3DShapeGeneration": "Hunyuan3D Shape Generation"}
+0160: 
+0161: 
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\__init__.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: from .node_modular_2d_builder import NODE_CLASS_MAPPINGS as M2D, NODE_DISPLAY_NAME_MAPPINGS as D2D, WEB_DIRECTORY
+0002: from .node_free_vram import TacticsFreeVRAM
+0003: from .node_blender_autofix import TacticsBlenderAutoFix
+0004: from .node_paint_2x import TacticsPaint2XViews
+0005: from .node_blender_autorig import TacticsBlenderAutoRig
+0006: from .node_postprocess_pipeline import TacticsPostProcessGLB
+0007: from .node_inspect_export_3d import TacticsInspectAndExport3D
+0008: 
+0009: NODE_CLASS_MAPPINGS = {
+0010:     **M2D,
+0011:     "TacticsFreeVRAM": TacticsFreeVRAM,
+0012:     "TacticsBlenderAutoFix": TacticsBlenderAutoFix,
+0013:     "TacticsPaint2XViews": TacticsPaint2XViews,
+0014:     "TacticsBlenderAutoRig": TacticsBlenderAutoRig,
+0015:     "TacticsPostProcessGLB": TacticsPostProcessGLB,
+0016:     "TacticsInspectAndExport3D": TacticsInspectAndExport3D,
+0017: }
+0018: 
+0019: NODE_DISPLAY_NAME_MAPPINGS = {
+0020:     "TacticsCharacterSheet2D": "Gerador 2D Modular & Referencias",
+0021:     "TacticsExportCharacter2D": "Exportar Sheet 2D (Concept_Full)",
+0022:     "TacticsFreeVRAM": "Liberar VRAM + RAM",
+0023:     "TacticsBlenderAutoFix": "Blender: Arremate & Simetria (.obj Z-up)",
+0024:     "TacticsPaint2XViews": "Blender: Fatiar 2X & Pintura Z-Buffer (.obj + .mtl)",
+0025:     "TacticsBlenderAutoRig": "Blender: Auto-Rigging & 14 Animacoes (.glb)",
+0026:     "TacticsPostProcessGLB": "Blender: Pipeline Completo 3D -> GLB",
+0027:     "TacticsInspectAndExport3D": "Visualizador 3D & Exportar Godot (.glb)",
+0028: }
+0029: 
+0030: __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_modular_2d_builder.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import gc, json, pathlib, re, cv2
+0002: import numpy as np
+0003: import torch
+0004: from PIL import Image
+0005: from scipy import ndimage
+0006: 
+0007: ART_ROOT = pathlib.Path(r"J:\TacticsPVP_Art")
+0008: TEMPLATES_DIR = ART_ROOT / "Characters" / "02_Master_Rigs"
+0009: CONCEPTS_DIR = ART_ROOT / "Characters" / "03_WIP"
+0010: _V_CACHE = {"fl_proc": None, "fl_model": None}
+0011: 
+0012: def _list_available_templates():
+0013:     TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+0014:     exts = {".png", ".jpg", ".jpeg", ".webp"}
+0015:     files = sorted(f.name for f in TEMPLATES_DIR.iterdir() if f.is_file() and f.suffix.lower() in exts)
+0016:     return files if files else ["NENHUM_TEMPLATE_ENCONTRADO.png"]
+0017: 
+0018: def _load_template_tensor(filename: str):
+0019:     tpl_path = TEMPLATES_DIR / filename
+0020:     if not tpl_path.exists():
+0021:         raise FileNotFoundError(f"Template nao encontrado em: {tpl_path}")
+0022:     im = Image.open(tpl_path).convert("RGB")
+0023:     w, h = (im.width // 16) * 16, (im.height // 16) * 16
+0024:     if (w, h) != im.size and w > 0 and h > 0:
+0025:         im = im.resize((w, h), Image.Resampling.LANCZOS)
+0026:     return torch.from_numpy(np.asarray(im, dtype=np.float32) / 255.0).unsqueeze(0)
+0027: 
+0028: def _unload_vision_models():
+0029:     _V_CACHE["fl_proc"] = None
+0030:     _V_CACHE["fl_model"] = None
+0031:     gc.collect()
+0032:     if torch.cuda.is_available():
+0033:         torch.cuda.empty_cache()
+0034: 
+0035: def _get_florence():
+0036:     if _V_CACHE["fl_model"] is None:
+0037:         from transformers import AutoModelForCausalLM, AutoProcessor, PreTrainedTokenizerBase, PretrainedConfig
+0038:         if not hasattr(PretrainedConfig, "forced_bos_token_id"):
+0039:             PretrainedConfig.forced_bos_token_id = None
+0040:         if not hasattr(PreTrainedTokenizerBase, "additional_special_tokens"):
+0041:             PreTrainedTokenizerBase.additional_special_tokens = property(
+0042:                 lambda self: list(self.special_tokens_map.get("additional_special_tokens", ()))
+0043:             )
+0044:         dev = "cuda" if torch.cuda.is_available() else "cpu"
+0045:         dtype = torch.float16 if dev == "cuda" else torch.float32
+0046:         mid = "microsoft/Florence-2-base-ft"
+0047:         _V_CACHE["fl_proc"] = AutoProcessor.from_pretrained(mid, trust_remote_code=True)
+0048:         _V_CACHE["fl_model"] = AutoModelForCausalLM.from_pretrained(
+0049:             mid, dtype=dtype, attn_implementation="eager", trust_remote_code=True
+0050:         ).to(dev).eval()
+0051:     return _V_CACHE["fl_proc"], _V_CACHE["fl_model"]
+0052: 
+0053: def _to_u8(t):
+0054:     x = t.squeeze(0) if t.ndim == 4 else t
+0055:     return (x.cpu().numpy() * 255).clip(0, 255).astype(np.uint8)
+0056: 
+0057: def _describe_outfit_reference(ref_t):
+0058:     if ref_t is None:
+0059:         return ""
+0060:     a = _to_u8(ref_t)
+0061:     if np.std(a.astype(np.float32)) < 8.0:
+0062:         return ""
+0063:     try:
+0064:         proc, model = _get_florence()
+0065:         dev = next(model.parameters()).device
+0066:         dtype = next(model.parameters()).dtype
+0067:         pil_im = Image.fromarray(a).convert("RGB")
+0068:         sq_im = pil_im.resize((768, 768), Image.BILINEAR)
+0069:         task = "<MORE_DETAILED_CAPTION>"
+0070:         inputs = proc(text=task, images=sq_im, return_tensors="pt").to(dev, dtype)
+0071:         with torch.no_grad():
+0072:             gen_ids = model.generate(input_ids=inputs["input_ids"], pixel_values=inputs["pixel_values"], max_new_tokens=180, num_beams=3)
+0073:         decoded = proc.batch_decode(gen_ids, skip_special_tokens=False)
+0074:         raw = decoded.__getitem__(0) if isinstance(decoded, (list, tuple)) else decoded
+0075:         parsed = proc.post_process_generation(raw, task=task, image_size=pil_im.size)
+0076:         cap = parsed.get(task, "")
+0077:         ban = r"\b(sword|rapier|blade|weapon|dagger|staff|bow|shield|holding|crossed|action pose|dynamic pose|fighting stance|combat stance|battle stance|guard|martial arts|raised arms|raised hands|raised fists|clenched fists|bent elbows|bent knees|punching|kicking|jumping|running|crouching|kneeling|sitting|leaning|turning|looking to the side|looking left|looking right|looking back|side view|three-quarter|profile|white background|gray background|gradient background|shadows|lighting|dramatic lighting)\b"
+0078:         clean = re.sub(r"\s+", " ", re.sub(ban, "", cap, flags=re.IGNORECASE)).strip(" ,.")
+0079:         _unload_vision_models()
+0080:         return clean
+0081:     except Exception:
+0082:         _unload_vision_models()
+0083:         return ""
+0084: 
+0085: def _extract_canny_and_hair_mask(im_t, low=25, high=75):
+0086:     a = _to_u8(im_t)
+0087:     h, w = a.shape[:2]
+0088:     bg = np.median(np.vstack([a[0, :], a[-1, :], a[:, 0], a[:, -1]]), axis=0)
+0089:     dist = np.linalg.norm(a.astype(np.float32) - bg, axis=2)
+0090:     fg = (dist > 12.0).astype(np.uint8) * 255
+0091:     fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
+0092:     canvas = np.zeros_like(fg)
+0093:     contours, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+0094:     cv2.drawContours(canvas, contours, -1, 255, thickness=3)
+0095:     gray = cv2.cvtColor(a, cv2.COLOR_RGB2GRAY)
+0096:     inner = cv2.Canny(cv2.GaussianBlur(gray, (3, 3), 0), low, high)
+0097:     inner = cv2.bitwise_and(inner, fg)
+0098:     combined = np.maximum(canvas, inner)
+0099: 
+0100:     ys, _ = np.where(fg > 0)
+0101:     if len(ys) > 0:
+0102:         y_top = int(ys.min())
+0103:         y_bot = int(ys.max())
+0104:         char_h = max(y_bot - y_top, 1)
+0105:         cw = w // 3
+0106:         for col in range(3):
+0107:             x0, x1 = col * cw, (w if col == 2 else (col + 1) * cw)
+0108:             _, sxs = np.where(fg[:, x0:x1] > 0)
+0109:             if len(sxs) == 0:
+0110:                 continue
+0111:             cx = x0 + int(np.median(sxs))
+0112:             half_w = int(cw * 0.22)
+0113:             rx0, rx1 = max(x0, cx - half_w), min(x1, cx + half_w)
+0114:             ry0 = max(0, y_top - 4)
+0115:             ry1 = min(h, y_top + int(char_h * 0.16))
+0116:             combined[ry0:ry1, rx0:rx1] = 0
+0117: 
+0118:     ctrl_mask = np.ones((h, w), dtype=np.float32)
+0119:     rgb = np.stack([combined, combined, combined], axis=-1).astype(np.float32) / 255.0
+0120:     return torch.from_numpy(rgb).unsqueeze(0), torch.from_numpy(ctrl_mask).unsqueeze(0)
+0121: 
+0122: def _join_prompt(*parts):
+0123:     return ", ".join(p.strip(" ,.") for p in parts if p and p.strip(" ,."))
+0124: 
+0125: def _extract_reference_details(ref_text: str, user_desc: str, fixed_rules: str, priority_terms: str = "") -> str:
+0126:     if not ref_text:
+0127:         return ""
+0128:     clauses = [c.strip(" ,.") for c in re.split(r"[,;.]", ref_text) if c.strip(" ,.")]
+0129:     priority = set(re.findall(r"[a-z]{3,}", (priority_terms or "").lower()))
+0130:     if priority:
+0131:         matched = [cl for cl in clauses if set(re.findall(r"[a-z]{3,}", cl.lower())) & priority]
+0132:         return "matching reference visual design details: " + ", ".join(matched) if matched else ""
+0133:     existing = set(re.findall(r"[a-z]{4,}", f"{user_desc} {fixed_rules}".lower()))
+0134:     unseen = [cl for cl in clauses if not (set(re.findall(r"[a-z]{4,}", cl.lower())) & existing)]
+0135:     return ", ".join(unseen) if unseen else ""
+0136: 
+0137: class TacticsCharacterSheet2D:
+0138:     @classmethod
+0139:     def INPUT_TYPES(cls):
+0140:         return {
+0141:             "required": {
+0142:                 "classe": ("STRING", {"default": "Lutador"}),
+0143:                 "genero": (["F", "M", "N"], {"default": "F"}),
+0144:                 "template_arquivo": (_list_available_templates(),),
+0145:                 "forca_template": ("FLOAT", {"default": 0.80, "min": 0.0, "max": 1.0, "step": 0.01}),
+0146:                 "descricao_personagem": ("STRING", {"multiline": True, "default": ""}),
+0147:             },
+0148:             "optional": {
+0149:                 "regras_fixas_tela": ("STRING", {"forceInput": True, "default": ""}),
+0150:                 "priorizar_da_referencia": ("STRING", {"forceInput": True, "default": ""}),
+0151:                 "template_base": ("IMAGE",),
+0152:                 "imagem_referencia": ("IMAGE",),
+0153:             },
+0154:         }
+0155: 
+0156:     RETURN_TYPES = ("STRING", "IMAGE", "IMAGE", "MASK", "FLOAT", "INT", "INT", "STRING")
+0157:     RETURN_NAMES = ("prompt_2d", "canny_template", "template_preview", "control_mask", "forca_canny", "largura", "altura", "meta_personagem")
+0158:     FUNCTION = "run"
+0159:     CATEGORY = "Tactics-PvP/2D"
+0160: 
+0161:     def run(self, classe, genero, template_arquivo, forca_template, descricao_personagem, regras_fixas_tela="", priorizar_da_referencia="", template_base=None, imagem_referencia=None):
+0162:         c_clean = re.sub(r"[^A-Za-z0-9_]", "", classe or "Base") or "Base"
+0163:         tpl_tensor = template_base if template_base is not None else _load_template_tensor(template_arquivo)
+0164:         _, h, w, _ = map(int, tpl_tensor.shape)
+0165:         raw_ref = _describe_outfit_reference(imagem_referencia) if imagem_referencia is not None else ""
+0166:         ref_details = _extract_reference_details(raw_ref, descricao_personagem, regras_fixas_tela, priorizar_da_referencia)
+0167:         prompt = _join_prompt(descricao_personagem, ref_details, (regras_fixas_tela or "").strip())
+0168:         canny_t, mask_t = _extract_canny_and_hair_mask(tpl_tensor)
+0169:         return (prompt, canny_t, tpl_tensor, mask_t, float(forca_template), w, h, f"{c_clean}|{genero}|{descricao_personagem.strip()}")
+0170: 
+0171: class TacticsExportCharacter2D:
+0172:     @classmethod
+0173:     def INPUT_TYPES(cls):
+0174:         return {"required": {"meta_personagem": ("STRING", {"forceInput": True}), "character_sheet": ("IMAGE",), "aprovar_exportacao": ("BOOLEAN", {"default": False})}}
+0175: 
+0176:     RETURN_TYPES = ("STRING", "STRING", "IMAGE")
+0177:     RETURN_NAMES = ("status_saida", "concept_full_path", "concept_full_image")
+0178:     OUTPUT_NODE = True
+0179:     FUNCTION = "export"
+0180:     CATEGORY = "Tactics-PvP/2D"
+0181: 
+0182:     @classmethod
+0183:     def IS_CHANGED(cls, **kwargs):
+0184:         return float("nan")
+0185: 
+0186:     def export(self, meta_personagem, character_sheet, aprovar_exportacao=False):
+0187:         parts = (meta_personagem or "Base|F|").split("|", 2)
+0188:         c = re.sub(r"[^A-Za-z0-9_]", "", parts[0].strip()) or "Base"
+0189:         g = re.sub(r"[^A-Za-z0-9_]", "", parts[1].strip()) if len(parts) > 1 else "F"
+0190:         desc = parts[2].strip() if len(parts) > 2 else ""
+0191:         stage_dir = ART_ROOT / "AI" / "ComfyUI" / "output" / "_2d_stage"
+0192:         stage_dir.mkdir(parents=True, exist_ok=True)
+0193:         Image.fromarray(_to_u8(character_sheet), "RGB").save(stage_dir / "_last_preview.png")
+0194:         (stage_dir / "_last_meta.json").write_text(__import__("json").dumps({"class": c, "gender": g, "desc": desc}), encoding="utf-8")
+0195:         
+0196:         out_dir = CONCEPTS_DIR / f"{c}_{g}"
+0197:         out_dir.mkdir(parents=True, exist_ok=True)
+0198:         arr = _to_u8(character_sheet)
+0199:         full_path = out_dir / f"Concept_Full_{c}_{g}.png"
+0200:         Image.fromarray(arr, "RGB").save(full_path)
+0201:         (out_dir / "prompt_3d.txt").write_text(f"3D stylized anime game character model of {c} ({g}), {desc}, clean quad topology, symmetrical pose matching template, unlit flat PBR textures, game-ready asset", encoding="utf-8")
+0202:         manifest = {"character": f"Char_{c}_{g}", "class": c, "gender": g, "resolution": [int(arr.shape.__getitem__(1)), int(arr.shape.__getitem__(0))], "files": {"concept_full": full_path.name, "prompt_3d": "prompt_3d.txt"}}
+0203:         (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+0204:         
+0205:         status_msg = f"EXPORTADO: {out_dir}" if aprovar_exportacao else "PRONTO_EM_CACHE_2D"
+0206:         return {"ui": {"status": [status_msg]}, "result": (str(out_dir), str(full_path), character_sheet)}
+0207: 
+0208: 
+0209: from aiohttp import web
+0210: import server
+0211: if hasattr(server.PromptServer, "instance"):
+0212:     @server.PromptServer.instance.routes.post("/tactics/export_2d_package")
+0213:     async def api_export_2d_package(request):
+0214:         stage_dir = ART_ROOT / "AI" / "ComfyUI" / "output" / "_2d_stage"
+0215:         img_p, meta_p = stage_dir / "_last_preview.png", stage_dir / "_last_meta.json"
+0216:         if not img_p.exists():
+0217:             return web.json_response({"ok": False, "message": "Nenhuma imagem 2D em cache."})
+0218:         meta = json.loads(meta_p.read_text(encoding="utf-8")) if meta_p.exists() else {"class": "Base", "gender": "F", "desc": ""}
+0219:         c, g, desc = meta.get("class", "Base"), meta.get("gender", "F"), meta.get("desc", "")
+0220:         out_dir = CONCEPTS_DIR / f"{c}_{g}"
+0221:         out_dir.mkdir(parents=True, exist_ok=True)
+0222:         im = Image.open(img_p).convert("RGB")
+0223:         arr = np.array(im, dtype=np.uint8)
+0224:         full_p = out_dir / f"Concept_Full_{c}_{g}.png"
+0225:         im.save(full_p)
+0226:         return web.json_response({"ok": True, "message": f"Exportado Concept_Full: {out_dir}"})
+0227: 
+0228: WEB_DIRECTORY = "./web"
+0229: NODE_CLASS_MAPPINGS = {"TacticsCharacterSheet2D": TacticsCharacterSheet2D, "TacticsExportCharacter2D": TacticsExportCharacter2D}
+0230: NODE_DISPLAY_NAME_MAPPINGS = {
+0231:     "TacticsCharacterSheet2D": "01. Tactics 2D Character Sheet Builder",
+0232:     "TacticsExportCharacter2D": "02. Tactics 2D Concept Exporter"
+0233: }
+0234: 
+0235: 
+0236: 
+0237: 
+0238: 
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_postprocess_pipeline.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, re, gc, shutil, ctypes, numpy as np, trimesh, torch, comfy.model_management as mm
+0002: from PIL import Image
+0003: try:
+0004:     from comfy_api.latest._util.geometry_types import MESH
+0005: except Exception:
+0006:     MESH = object
+0007: from .node_blender_autofix import TacticsBlenderAutoFix
+0008: from .node_part_segmenter import TacticsMeshPartSegmenter
+0009: from .paint_2x_blender import paint_from_2x_views
+0010: from .node_blender_autorig import TacticsBlenderAutoRig
+0011: 
+0012: def _free_vram_and_ram(tag=""):
+0013:     print(f"[TacticsPipeline] Liberando VRAM + RAM ({tag})...")
+0014:     mm.unload_all_models(); mm.soft_empty_cache(); gc.collect()
+0015:     if torch.cuda.is_available(): torch.cuda.empty_cache(); torch.cuda.ipc_collect()
+0016:     try: ctypes.windll.psapi.EmptyWorkingSet(ctypes.windll.kernel32.GetCurrentProcess())
+0017:     except Exception: pass
+0018: 
+0019: def _infer_meta(concept_path, name_in, gender_in):
+0020:     stem = os.path.splitext(os.path.basename(concept_path)).__getitem__(0)
+0021:     auto_name = re.sub(r"^(Concept_Full_|Char_|Mago_|Guerreiro_|Lutador_|Tank_|Base_)+", "", stem, flags=re.IGNORECASE)
+0022:     if not auto_name:
+0023:         auto_name = re.sub(r"^(Concept_Full_|Char_)+", "", stem, flags=re.IGNORECASE)
+0024:     name = auto_name if (not name_in.strip() or name_in.strip().upper() == "AUTO") else name_in.strip()
+0025:     g = gender_in.upper()
+0026:     if g == "AUTO":
+0027:         g = "M" if stem.upper().endswith("_M") else "F"
+0028:     return name, g
+0029: 
+0030: def _glb_to_comfy_mesh(glb_path, tex_png_path=None):
+0031:     tm = trimesh.load(glb_path, force="mesh")
+0032:     verts = torch.tensor(tm.vertices, dtype=torch.float32)
+0033:     faces = torch.tensor(tm.faces, dtype=torch.int64)
+0034:     norms = torch.tensor(tm.vertex_normals, dtype=torch.float32).unsqueeze(0) if tm.vertex_normals is not None else None
+0035:     uvs = None
+0036:     if hasattr(tm.visual, "uv") and tm.visual.uv is not None:
+0037:         uv_np = np.array(tm.visual.uv, dtype=np.float32).copy()
+0038:         uv_np[:, 1] = 1.0 - uv_np[:, 1]
+0039:         uvs = torch.tensor(uv_np, dtype=torch.float32).unsqueeze(0)
+0040:     tex = None
+0041:     if tex_png_path and os.path.exists(tex_png_path):
+0042:         im = Image.open(tex_png_path).convert("RGB")
+0043:         tex = torch.from_numpy(np.array(im, dtype=np.float32) / 255.0).unsqueeze(0)
+0044:     return MESH(verts.unsqueeze(0), faces.unsqueeze(0), uvs=uvs, normals=norms, texture=tex, unlit=True) if MESH is not object else None
+0045: 
+0046: class TacticsPostProcessGLB:
+0047:     @classmethod
+0048:     def INPUT_TYPES(cls):
+0049:         return {
+0050:             "required": {
+0051:                 "mesh_untextured": ("HY3D_MESH",),
+0052:                 "concept_sheet_path": ("STRING", {"default": r"J:\TacticsPVP_Art\Characters\03_WIP\Lutador_F\Concept_Full_Lutador_F.png"}),
+0053:                 "character_name": ("STRING", {"default": "AUTO"}),
+0054:                 "gender": (["AUTO", "F", "M"], {"default": "AUTO"}),
+0055:                 "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
+0056:             }
+0057:         }
+0058:     RETURN_TYPES = ("MESH", "STRING", "STRING")
+0059:     RETURN_NAMES = ("refined_mesh", "final_rigged_glb", "pipeline_report")
+0060:     FUNCTION = "run_full_pipeline"
+0061:     CATEGORY = "Tactics-PvP/3D Pipeline"
+0062: 
+0063:     def run_full_pipeline(self, mesh_untextured, concept_sheet_path, character_name, gender, target_height_m):
+0064:         out_dir = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"
+0065:         os.makedirs(out_dir, exist_ok=True)
+0066:         char_name, real_gender = _infer_meta(concept_sheet_path, character_name, gender)
+0067:         raw_glb = os.path.join(out_dir, f"{char_name}_raw.glb")
+0068:         if isinstance(mesh_untextured, str) and os.path.exists(mesh_untextured):
+0069:             shutil.copy2(mesh_untextured, raw_glb)
+0070:         elif hasattr(mesh_untextured, "export"):
+0071:             mesh_untextured.export(raw_glb)
+0072:         else:
+0073:             raise FileNotFoundError(f"Malha bruta nao encontrada: {mesh_untextured}")
+0074: 
+0075:         _free_vram_and_ram("Antes do Blender")
+0076:         g1, r1 = TacticsBlenderAutoFix().run_autofix(raw_glb, 0.001, 64, 3, True, target_height_m, real_gender)
+0077:         g2, r2 = TacticsMeshPartSegmenter().segment_parts(g1)
+0078:         g3, r3 = paint_from_2x_views(g2, out_dir)
+0079:         tex_png = os.path.splitext(g2).__getitem__(0) + "_albedo2x.png"
+0080:         g4, r4 = TacticsBlenderAutoRig().run_autorig(g3, target_height_m, real_gender)
+0081: 
+0082:         final_dir = r"J:\TacticsPVP_Art\Characters\03_WIP"
+0083:         os.makedirs(final_dir, exist_ok=True)
+0084:         final_glb = os.path.join(final_dir, f"{char_name}_rigged.glb")
+0085:         if os.path.exists(final_glb): os.remove(final_glb)
+0086:         os.replace(g4, final_glb)
+0087: 
+0088:         preview_mesh = _glb_to_comfy_mesh(final_glb, tex_png)
+0089:         _free_vram_and_ram("Pos-Pipeline")
+0090:         return (preview_mesh, final_glb, f"FINAL ({char_name} | {real_gender}): {final_glb}\n {r1}\n {r2}\n {r3}\n {r4}")
+0091: 
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_blender_autofix.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, json, subprocess, tempfile
+0002: 
+0003: BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+0004: AUTOFIX_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autofix.py")
+0005: 
+0006: class TacticsBlenderAutoFix:
+0007:     @classmethod
+0008:     def INPUT_TYPES(cls):
+0009:         return {
+0010:             "required": {
+0011:                 "mesh_path": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh.obj"}),
+0012:                 "merge_distance": ("FLOAT", {"default": 0.001, "min": 0.0001, "max": 0.02, "step": 0.0005}),
+0013:                 "smooth_iterations": ("INT", {"default": 3, "min": 0, "max": 20}),
+0014:                 "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
+0015:                 "gender": (["F", "M"], {"default": "F"}),
+0016:             }
+0017:         }
+0018: 
+0019:     RETURN_TYPES = ("STRING", "STRING")
+0020:     RETURN_NAMES = ("clean_obj_path", "mesh_report")
+0021:     FUNCTION = "run_autofix"
+0022:     CATEGORY = "Tactics-PvP/3D Pipeline"
+0023: 
+0024:     def run_autofix(self, mesh_path, merge_distance=0.001, smooth_iterations=3, target_height_m=1.35, gender="F"):
+0025:         if not os.path.exists(mesh_path):
+0026:             raise FileNotFoundError(f"Malha nao encontrada: {mesh_path}")
+0027:         out_obj = os.path.splitext(mesh_path).__getitem__(0) + "_autofix.obj"
+0028:         report_file = tempfile.mktemp(suffix=".json")
+0029:         cfg_file = tempfile.mktemp(suffix=".json")
+0030:         cfg = {
+0031:             "input_mesh": mesh_path, "output_obj": out_obj, "report_json": report_file,
+0032:             "merge_distance": float(merge_distance), "smooth_iterations": int(smooth_iterations),
+0033:             "target_height_m": float(target_height_m), "gender": str(gender),
+0034:         }
+0035:         with open(cfg_file, "w", encoding="utf-8") as f:
+0036:             json.dump(cfg, f, indent=2)
+0037:         try:
+0038:             res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", AUTOFIX_SCRIPT, "--", cfg_file], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=0x08000000)
+0039:             if res.returncode != 0 or not os.path.exists(out_obj):
+0040:                 raise RuntimeError(f"Erro no AutoFix Blender:\n{res.stderr}\n{res.stdout}")
+0041:             rep = json.load(open(report_file, "r", encoding="utf-8")) if os.path.exists(report_file) else {}
+0042:             report_txt = f"Faces: {rep.get('faces_before')} -> {rep.get('faces_after')} | Dim: {rep.get('w',0):.2f}x{rep.get('d',0):.2f}x{rep.get('h',0):.3f}m"
+0043:             return (out_obj, report_txt)
+0044:         finally:
+0045:             for tmp in (cfg_file, report_file):
+0046:                 if os.path.exists(tmp):
+0047:                     try: os.remove(tmp)
+0048:                     except Exception: pass
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts\autofix.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts
+================================================================================
+0001: import sys, os, json, math, bpy, bmesh
+0002: from mathutils import Vector
+0003: 
+0004: cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], "r", encoding="utf-8"))
+0005: bpy.ops.wm.read_factory_settings(use_empty=True)
+0006: 
+0007: inp = cfg["input_mesh"]
+0008: if inp.lower().endswith(".obj"):
+0009:     bpy.ops.wm.obj_import(filepath=inp, forward_axis="Z", up_axis="Y")
+0010: else:
+0011:     bpy.ops.import_scene.gltf(filepath=inp)
+0012: 
+0013: meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+0014: if not meshes:
+0015:     raise RuntimeError("Nenhuma malha encontrada.")
+0016: 
+0017: bpy.ops.object.select_all(action="DESELECT")
+0018: for o in meshes:
+0019:     o.select_set(True)
+0020: bpy.context.view_layer.objects.active = meshes.__getitem__(0)
+0021: if len(meshes) > 1:
+0022:     bpy.ops.object.join()
+0023: 
+0024: obj = bpy.context.view_layer.objects.active
+0025: obj.name = "Character_Mesh"
+0026: bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+0027: faces_before = len(obj.data.polygons)
+0028: 
+0029: pts0 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+0030: dy0 = max(v.y for v in pts0) - min(v.y for v in pts0)
+0031: dz0 = max(v.z for v in pts0) - min(v.z for v in pts0)
+0032: if dy0 > dz0 * 1.15:
+0033:     obj.rotation_euler = (math.radians(-90.0), 0.0, 0.0)
+0034:     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+0035: 
+0036: bm = bmesh.new()
+0037: bm.from_mesh(obj.data)
+0038: bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=cfg.get("merge_distance", 0.001))
+0039: loose_v = [v for v in bm.verts if not v.link_edges]
+0040: if loose_v:
+0041:     bmesh.ops.delete(bm, geom=loose_v, context="VERTS")
+0042: boundary_edges = [e for e in bm.edges if e.is_boundary]
+0043: holes_filled = len(bmesh.ops.holes_fill(bm, edges=boundary_edges, sides=8).get("faces", [])) if boundary_edges else 0
+0044: 
+0045: geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)
+0046: bmesh.ops.symmetrize(bm, input=geom_all, direction="-X", dist=0.002)
+0047: bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+0048: bm.to_mesh(obj.data)
+0049: bm.free()
+0050: obj.data.update()
+0051: 
+0052: if len(obj.data.polygons) > 24000:
+0053:     dec = obj.modifiers.new("PolyBudget", "DECIMATE")
+0054:     dec.ratio = 22000.0 / float(len(obj.data.polygons))
+0055:     bpy.ops.object.modifier_apply(modifier=dec.name)
+0056: 
+0057: bpy.ops.object.mode_set(mode="EDIT")
+0058: bpy.ops.mesh.select_all(action="SELECT")
+0059: bpy.ops.mesh.tris_convert_to_quads(face_threshold=0.75, shape_threshold=0.75, uvs=True)
+0060: bpy.ops.mesh.vertices_smooth(factor=0.30, repeat=max(1, int(cfg.get("smooth_iterations", 2))))
+0061: bpy.ops.mesh.normals_make_consistent(inside=False)
+0062: bpy.ops.object.mode_set(mode="OBJECT")
+0063: bpy.ops.object.shade_smooth()
+0064: 
+0065: wn = obj.modifiers.new("WeightedNormal", "WEIGHTED_NORMAL")
+0066: wn.keep_sharp = True
+0067: bpy.ops.object.modifier_apply(modifier=wn.name)
+0068: 
+0069: bbox = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+0070: cur_h = max(max(v.z for v in bbox) - min(v.z for v in bbox), 1e-4)
+0071: sf = float(cfg["target_height_m"]) / cur_h
+0072: obj.scale = (sf, sf, sf)
+0073: bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+0074: 
+0075: bbox2 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+0076: obj.location = (-0.5 * (min(v.x for v in bbox2) + max(v.x for v in bbox2)), -0.5 * (min(v.y for v in bbox2) + max(v.y for v in bbox2)), -min(v.z for v in bbox2))
+0077: bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+0078: 
+0079: H_w = float(cfg["target_height_m"])
+0080: jaw_vg = obj.vertex_groups.new(name="JawSmooth")
+0081: jaw_idx = [v.index for v in obj.data.vertices if (0.76 * H_w <= v.co.z <= 0.84 * H_w) and (v.co.y < 0.01)]
+0082: if jaw_idx:
+0083:     jaw_vg.add(jaw_idx, 1.0, "REPLACE")
+0084:     sm = obj.modifiers.new("SmoothJaw", "SMOOTH")
+0085:     sm.vertex_group = jaw_vg.name
+0086:     sm.factor = 0.35
+0087:     sm.iterations = 2
+0088:     bpy.ops.object.modifier_apply(modifier=sm.name)
+0089: obj.vertex_groups.clear()
+0090: 
+0091: faces_after = len(obj.data.polygons)
+0092: final_pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+0093: final_w = max(v.x for v in final_pts) - min(v.x for v in final_pts)
+0094: final_d = max(v.y for v in final_pts) - min(v.y for v in final_pts)
+0095: final_h = max(v.z for v in final_pts)
+0096: 
+0097: bpy.ops.wm.obj_export(filepath=cfg["output_obj"], export_selected_objects=True, forward_axis="NEGATIVE_Y", up_axis="Z", export_materials=False)
+0098: json.dump({"faces_before": faces_before, "faces_after": faces_after, "holes_filled": holes_filled, "w": float(final_w), "d": float(final_d), "h": float(final_h)}, open(cfg["report_json"], "w", encoding="utf-8"))
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_paint_2x.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, glob, trimesh, torch, numpy as np
+0002: from PIL import Image
+0003: from .paint_2x_blender import paint_from_2x_views, slice_and_upscale_views
+0004: 
+0005: try:
+0006:     from comfy_api.latest._util.geometry_types import MESH
+0007: except Exception:
+0008:     MESH = object
+0009: 
+0010: def _scan_clean_objs():
+0011:     patterns = [
+0012:         r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\*.obj",
+0013:         r"J:\TacticsPVP_Art\Characters\03_WIP\**\*.obj"
+0014:     ]
+0015:     files = []
+0016:     for p in patterns:
+0017:         files.extend(glob.glob(p, recursive=True))
+0018:     clean_files = [f for f in files if not f.endswith("_painted2x.obj")]
+0019:     try:
+0020:         clean_files.sort(key=os.path.getmtime, reverse=True)
+0021:     except Exception:
+0022:         pass
+0023:     fallback = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix.obj"
+0024:     if not clean_files:
+0025:         clean_files = [fallback]
+0026:     return clean_files
+0027: 
+0028: class TacticsPaint2XViews:
+0029:     @classmethod
+0030:     def INPUT_TYPES(cls):
+0031:         return {
+0032:             "required": {
+0033:                 "clean_obj_path": (_scan_clean_objs(),),
+0034:                 "views_2x_dir": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"}),
+0035:             },
+0036:             "optional": {
+0037:                 "concept_sheet_path": ("STRING", {"default": "", "forceInput": True}),
+0038:             }
+0039:         }
+0040:     @classmethod
+0041:     def IS_CHANGED(cls, **kwargs):
+0042:         return float("nan")
+0043:     RETURN_TYPES = ("STRING", "MESH", "STRING")
+0044:     RETURN_NAMES = ("painted_obj_path", "preview_mesh", "paint_report")
+0045:     FUNCTION = "run_paint"
+0046:     CATEGORY = "Tactics-PvP/3D Pipeline"
+0047: 
+0048:     def run_paint(self, clean_obj_path, views_2x_dir, concept_sheet_path=""):
+0049:         target_source = concept_sheet_path.strip() if (concept_sheet_path and concept_sheet_path.strip()) else views_2x_dir
+0050:         out_obj, rep = paint_from_2x_views(clean_obj_path, target_source)
+0051:         tex_png = os.path.splitext(clean_obj_path).__getitem__(0) + "_albedo2k.png"
+0052:         tm = trimesh.load(out_obj, force="mesh")
+0053:         verts = torch.tensor(tm.vertices, dtype=torch.float32)
+0054:         faces = torch.tensor(tm.faces, dtype=torch.int64)
+0055:         norms = torch.tensor(tm.vertex_normals, dtype=torch.float32).unsqueeze(0) if tm.vertex_normals is not None else None
+0056:         uvs = None
+0057:         if hasattr(tm.visual, "uv") and tm.visual.uv is not None:
+0058:             uv_np = np.array(tm.visual.uv, dtype=np.float32).copy()
+0059:             uv_np[:, 1] = 1.0 - uv_np[:, 1]
+0060:             uvs = torch.tensor(uv_np, dtype=torch.float32).unsqueeze(0)
+0061:         tex = None
+0062:         if os.path.exists(tex_png):
+0063:             im = Image.open(tex_png).convert("RGB")
+0064:             tex = torch.from_numpy(np.array(im, dtype=np.float32) / 255.0).unsqueeze(0)
+0065:         mesh_obj = MESH(verts.unsqueeze(0), faces.unsqueeze(0), uvs=uvs, normals=norms, texture=tex, unlit=True) if MESH is not object else None
+0066:         return (out_obj, mesh_obj, rep)
+0067: 
+0068: NODE_CLASS_MAPPINGS = {"TacticsPaint2XViews": TacticsPaint2XViews}
+0069: NODE_DISPLAY_NAME_MAPPINGS = {"TacticsPaint2XViews": "6. Blender: Pintura 2x Unlit (.obj + .mtl + .zip)"}
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\paint_2x_blender.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, json, zipfile, subprocess, tempfile, numpy as np, cv2
+0002: from PIL import Image
+0003: from scipy.ndimage import distance_transform_edt
+0004: 
+0005: BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+0006: PAINT_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "paint_2x_views.py")
+0007: 
+0008: def _delight_albedo(rgb, alpha):
+0009:     # De-lighting suave em espaco LAB: neutraliza sombras projetadas (ex.: queixo no pescoco) preservando cores e desgaste
+0010:     lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+0011:     L = lab[:, :, 0]
+0012:     m = alpha.astype(np.float32)
+0013:     blur_L = cv2.GaussianBlur(L * m, (0, 0), 28.0) / np.maximum(cv2.GaussianBlur(m, (0, 0), 28.0), 1e-3)
+0014:     target_L = float(np.percentile(L[alpha], 62)) if np.any(alpha) else 140.0
+0015:     corr = np.clip(target_L - blur_L, -22.0, 38.0) * 0.55
+0016:     lab[:, :, 0] = np.clip(L + corr * m, 18.0, 245.0)
+0017:     return cv2.cvtColor(lab.astype(np.uint8), cv2.COLOR_LAB2RGB)
+0018: 
+0019: def _load_2x_view(path):
+0020:     im = Image.open(path).convert("RGBA")
+0021:     arr = np.array(im, dtype=np.uint8)
+0022:     alpha_channel = arr[:, :, 3]
+0023:     alpha = alpha_channel > 128
+0024:     rgb_clean = _delight_albedo(arr[:, :, :3], alpha)
+0025:     ys, xs = np.where(alpha)
+0026:     if len(ys) == 0:
+0027:         return rgb_clean, alpha_channel, (0.0, float(arr.shape.__getitem__(1)), 0.0, float(arr.shape.__getitem__(0)))
+0028:     return rgb_clean, alpha_channel, (float(xs.min()), float(xs.max()), float(ys.min()), float(ys.max()))
+0029: 
+0030: def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
+0031:     """
+0032:     Slices a Concept_Full sheet (typically 3 views side-by-side: Front, Side/Left, Back) or processes
+0033:     an existing directory of views, upscales them 2x, derives 'front', 'back', 'left', 'right',
+0034:     and saves input_*_2x.png into output_dir. Returns output_dir.
+0035:     """
+0036:     if not concept_sheet_path_or_dir:
+0037:         return None
+0038:     
+0039:     # Determine if input is a directory or a concept sheet image file
+0040:     if os.path.isdir(concept_sheet_path_or_dir):
+0041:         src_dir = concept_sheet_path_or_dir
+0042:         out_dir = output_dir if output_dir else src_dir
+0043:         os.makedirs(out_dir, exist_ok=True)
+0044:         # Check if already has 2x views
+0045:         has_2x = all(os.path.exists(os.path.join(src_dir, f"input_{k}_2x.png")) for k in ("front", "back", "left", "right"))
+0046:         if has_2x and src_dir == out_dir:
+0047:             return src_dir
+0048:         # Otherwise copy/upscale from src_dir
+0049:         sheet_path = None
+0050:         for cand in ("Concept_Full.png", "concept_sheet.png"):
+0051:             cp = os.path.join(src_dir, cand)
+0052:             if os.path.exists(cp):
+0053:                 sheet_path = cp
+0054:                 break
+0055:         if not sheet_path:
+0056:             # Look for any png
+0057:             for f in os.listdir(src_dir):
+0058:                 if f.lower().endswith(".png") and not f.startswith("input_"):
+0059:                     sheet_path = os.path.join(src_dir, f)
+0060:                     break
+0061:         if not sheet_path:
+0062:             return src_dir
+0063:     else:
+0064:         sheet_path = concept_sheet_path_or_dir
+0065:         out_dir = output_dir if output_dir else os.path.dirname(sheet_path)
+0066:         os.makedirs(out_dir, exist_ok=True)
+0067: 
+0068:     if os.path.exists(sheet_path) and os.path.isfile(sheet_path):
+0069:         im = Image.open(sheet_path).convert("RGBA")
+0070:         w, h = im.size
+0071:         # Concept sheets typically have 3 columns (Front, Side, Back) or similar
+0072:         col_w = w // 3
+0073:         views_dict = {
+0074:             "front": im.crop((0, 0, col_w, h)),
+0075:             "left": im.crop((col_w, 0, 2 * col_w, h)),
+0076:             "back": im.crop((2 * col_w, 0, w, h)),
+0077:             "right": im.crop((col_w, 0, 2 * col_w, h)).transpose(Image.FLIP_LEFT_RIGHT)
+0078:         }
+0079:         for k, vimg in views_dict.items():
+0080:             arr_v = np.array(vimg.convert("RGBA"), dtype=np.uint8)
+0081:             border_pixels = np.concatenate([
+0082:                 arr_v[0, :, :3],
+0083:                 arr_v[-1, :, :3],
+0084:                 arr_v[:, 0, :3],
+0085:                 arr_v[:, -1, :3]
+0086:             ], axis=0)
+0087:             bg = np.median(border_pixels, axis=0)
+0088:             color_dist = np.sqrt(np.sum((arr_v[:, :, :3].astype(np.float32) - bg.astype(np.float32)) ** 2, axis=-1))
+0089:             alpha_mask = np.where(color_dist > 22.0, 255, 0).astype(np.uint8)
+0090:             kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+0091:             alpha_mask = cv2.morphologyEx(alpha_mask, cv2.MORPH_CLOSE, kernel)
+0092:             alpha_mask = cv2.morphologyEx(alpha_mask, cv2.MORPH_OPEN, kernel)
+0093:             arr_v[:, :, 3] = alpha_mask
+0094:             vimg_rgba = Image.fromarray(arr_v, "RGBA")
+0095: 
+0096:             # 2X upscale using Lanczos
+0097:             uw, uh = vimg_rgba.width * 2, vimg_rgba.height * 2
+0098:             up_img = vimg_rgba.resize((uw, uh), Image.Resampling.LANCZOS)
+0099:             out_path = os.path.join(out_dir, f"input_{k}_2x.png")
+0100:             up_img.save(out_path)
+0101: 
+0102:     return out_dir
+0103: 
+0104: 
+0105: def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
+0106:     views_2x_dir = slice_and_upscale_views(views_2x_dir_or_sheet)
+0107:     stem = os.path.splitext(mesh_path).__getitem__(0)
+0108:     tex_png = stem + "_albedo2k.png"
+0109:     out_obj = stem + "_painted2x.obj"
+0110:     out_mtl = stem + "_painted2x.mtl"
+0111:     out_zip = stem + "_mesh_pack.zip"
+0112:     uv_obj = tempfile.mktemp(suffix=".obj")
+0113:     uv_dump = tempfile.mktemp(suffix=".json")
+0114:     cfg_file = tempfile.mktemp(suffix=".json")
+0115:     try:
+0116:         json.dump({"input_mesh": mesh_path, "uv_obj": uv_obj, "dump_json": uv_dump, "apply_texture": False}, open(cfg_file, "w", encoding="utf-8"))
+0117:         r1 = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", PAINT_SCRIPT, "--", cfg_file], capture_output=True, text=True, creationflags=0x08000000)
+0118:         if r1.returncode != 0 or not os.path.exists(uv_dump):
+0119:             raise RuntimeError(f"Falha UV dump:\n{r1.stderr}\n{r1.stdout}")
+0120: 
+0121:         data = json.load(open(uv_dump, "r", encoding="utf-8"))
+0122:         b = data["bounds"]
+0123:         bx0, bx1 = b["min_x"], b["max_x"]
+0124:         by0, by1 = b["min_y"], b["max_y"]
+0125:         bz0, bz1 = b["min_z"], b["max_z"]
+0126:         bw = max(bx1 - bx0, 1e-4)
+0127:         bd = max(by1 - by0, 1e-4)
+0128:         bh = max(bz1 - bz0, 1e-4)
+0129:         arm_limit = 0.145 * bh
+0130: 
+0131:         views = {}
+0132:         for k in ("front", "back", "left", "right"):
+0133:             vp = os.path.join(views_2x_dir, f"input_{k}_2x.png")
+0134:             if not os.path.exists(vp):
+0135:                 vp = os.path.join(views_2x_dir, f"input_{k}_nobg.png")
+0136:             views.__setitem__(k, _load_2x_view(vp))
+0137: 
+0138:         RES = 2048
+0139:         atlas = np.zeros((RES, RES, 3), dtype=np.float32)
+0140:         wsum = np.zeros((RES, RES, 1), dtype=np.float32)
+0141: 
+0142:         max_extent = max(bw, bd, bh)
+0143:         z_eps = 0.008 * max_extent
+0144: 
+0145:         def proj_view(vkey, weight_fn, coord_fn, depth_fn):
+0146:             img, alpha_img, (x0, x1, y0, y1) = views.__getitem__(vkey)
+0147:             vw, vh = max(x1 - x0, 1.0), max(y1 - y0, 1.0)
+0148:             img_h, img_w = img.shape[:2]
+0149: 
+0150:             # 1. Build orthographic Z-buffer for this view
+0151:             z_buf = np.full((img_h, img_w), np.inf, dtype=np.float32)
+0152:             for t in data["tris"]:
+0153:                 v0, v1, v2 = t["vs"]
+0154:                 d0 = depth_fn(v0[0], v0[1], v0[2])
+0155:                 d1 = depth_fn(v1[0], v1[1], v1[2])
+0156:                 d2 = depth_fn(v2[0], v2[1], v2[2])
+0157: 
+0158:                 c0 = coord_fn(v0[0], v0[1], v0[2])
+0159:                 c1 = coord_fn(v1[0], v1[1], v1[2])
+0160:                 c2 = coord_fn(v2[0], v2[1], v2[2])
+0161: 
+0162:                 p0 = np.array([x0 + c0[0] * vw, y0 + c0[1] * vh], dtype=np.float32)
+0163:                 p1 = np.array([x0 + c1[0] * vw, y0 + c1[1] * vh], dtype=np.float32)
+0164:                 p2 = np.array([x0 + c2[0] * vw, y0 + c2[1] * vh], dtype=np.float32)
+0165: 
+0166:                 min_x = max(0, int(min(p0[0], p1[0], p2[0])) - 1)
+0167:                 max_x = min(img_w - 1, int(max(p0[0], p1[0], p2[0])) + 1)
+0168:                 min_y = max(0, int(min(p0[1], p1[1], p2[1])) - 1)
+0169:                 max_y = min(img_h - 1, int(max(p0[1], p1[1], p2[1])) + 1)
+0170: 
+0171:                 if max_x < min_x or max_y < min_y:
+0172:                     continue
+0173: 
+0174:                 xs = np.arange(min_x, max_x + 1, dtype=np.float32)
+0175:                 ys = np.arange(min_y, max_y + 1, dtype=np.float32)
+0176:                 xx, yy = np.meshgrid(xs, ys)
+0177: 
+0178:                 denom = (p1[1] - p2[1]) * (p0[0] - p2[0]) + (p2[0] - p1[0]) * (p0[1] - p2[1])
+0179:                 if abs(denom) < 1e-6:
+0180:                     continue
+0181: 
+0182:                 w0 = ((p1[1] - p2[1]) * (xx - p2[0]) + (p2[0] - p1[0]) * (yy - p2[1])) / denom
+0183:                 w1 = ((p2[1] - p0[1]) * (xx - p2[0]) + (p0[0] - p2[0]) * (yy - p2[1])) / denom
+0184:                 w2 = 1.0 - w0 - w1
+0185: 
+0186:                 mask = (w0 >= 0) & (w1 >= 0) & (w2 >= 0)
+0187:                 if not np.any(mask):
+0188:                     continue
+0189: 
+0190:                 z_pix = w0 * d0 + w1 * d1 + w2 * d2
+0191:                 target_y = yy[mask].astype(np.int32)
+0192:                 target_x = xx[mask].astype(np.int32)
+0193:                 vals = z_pix[mask]
+0194:                 np.minimum.at(z_buf, (target_y, target_x), vals)
+0195: 
+0196:             # 2. 3x3 minimum filter to prevent edge aliasing
+0197:             from scipy.ndimage import minimum_filter
+0198:             finite_mask = np.isfinite(z_buf)
+0199:             if np.any(finite_mask):
+0200:                 max_val = np.max(z_buf[finite_mask]) + 1.0
+0201:                 z_buf_filled_inf = np.where(finite_mask, z_buf, max_val)
+0202:                 z_buf_filtered = minimum_filter(z_buf_filled_inf, size=3)
+0203:                 z_buf_filtered = np.where(finite_mask, z_buf_filtered, np.inf)
+0204:             else:
+0205:                 z_buf_filtered = z_buf
+0206: 
+0207:             # 3. Project triangles with occlusion test
+0208:             for t in data["tris"]:
+0209:                 nx, ny, nz = t["n"]
+0210:                 v0, v1, v2 = t["vs"]
+0211:                 cx = (v0[0] + v1[0] + v2[0]) / 3.0
+0212:                 w = float(weight_fn(nx, ny, nz, cx))
+0213:                 if w <= 0.02:
+0214:                     continue
+0215: 
+0216:                 u0, u1, u2 = t["us"]
+0217:                 p0 = np.array([u0[0] * (RES - 1), (1.0 - u0[1]) * (RES - 1)], dtype=np.float32)
+0218:                 p1 = np.array([u1[0] * (RES - 1), (1.0 - u1[1]) * (RES - 1)], dtype=np.float32)
+0219:                 p2 = np.array([u2[0] * (RES - 1), (1.0 - u2[1]) * (RES - 1)], dtype=np.float32)
+0220: 
+0221:                 px0, py0 = max(0, int(min(p0[0], p1[0], p2[0])) - 1), max(0, int(min(p0[1], p1[1], p2[1])) - 1)
+0222:                 px1, py1 = min(RES - 1, int(max(p0[0], p1[0], p2[0])) + 1), min(RES - 1, int(max(p0[1], p1[1], p2[1])) + 1)
+0223:                 if px1 <= px0 or py1 <= py0:
+0224:                     continue
+0225: 
+0226:                 src = np.array([[x0 + coord_fn(v[0], v[1], v[2]).__getitem__(0) * vw, y0 + coord_fn(v[0], v[1], v[2]).__getitem__(1) * vh] for v in (v0, v1, v2)], dtype=np.float32)
+0227:                 dst = np.array([[p0[0], p0[1]], [p1[0], p1[1]], [p2[0], p2[1]]], dtype=np.float32)
+0228: 
+0229:                 patch_w = px1 - px0 + 1
+0230:                 patch_h = py1 - py0 + 1
+0231:                 M = cv2.getAffineTransform(src, dst - np.array([px0, py0], dtype=np.float32))
+0232:                 patch = cv2.warpAffine(img, M, (patch_w, patch_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+0233:                 patch_alpha = cv2.warpAffine(alpha_img.astype(np.float32), M, (patch_w, patch_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
+0234: 
+0235:                 xs = np.arange(px0, px1 + 1, dtype=np.float32)
+0236:                 ys = np.arange(py0, py1 + 1, dtype=np.float32)
+0237:                 xx, yy = np.meshgrid(xs, ys)
+0238: 
+0239:                 denom = (p1[1] - p2[1]) * (p0[0] - p2[0]) + (p2[0] - p1[0]) * (p0[1] - p2[1])
+0240:                 if abs(denom) < 1e-6:
+0241:                     continue
+0242: 
+0243:                 b0 = ((p1[1] - p2[1]) * (xx - p2[0]) + (p2[0] - p1[0]) * (yy - p2[1])) / denom
+0244:                 b1 = ((p2[1] - p0[1]) * (xx - p2[0]) + (p0[0] - p2[0]) * (yy - p2[1])) / denom
+0245:                 b2 = 1.0 - b0 - b1
+0246: 
+0247:                 tri_mask = (b0 >= 0) & (b1 >= 0) & (b2 >= 0)
+0248:                 if not np.any(tri_mask):
+0249:                     continue
+0250: 
+0251:                 wx = b0 * v0[0] + b1 * v1[0] + b2 * v2[0]
+0252:                 wy = b0 * v0[1] + b1 * v1[1] + b2 * v2[1]
+0253:                 wz = b0 * v0[2] + b1 * v1[2] + b2 * v2[2]
+0254: 
+0255:                 z_val = depth_fn(wx, wy, wz)
+0256:                 uv_coords_res = coord_fn(wx, wy, wz)
+0257:                 iv_x = np.clip(np.round(x0 + uv_coords_res[0] * vw).astype(np.int32), 0, img_w - 1)
+0258:                 iv_y = np.clip(np.round(y0 + uv_coords_res[1] * vh).astype(np.int32), 0, img_h - 1)
+0259: 
+0260:                 z_closest = z_buf_filtered[iv_y, iv_x]
+0261:                 occluded = z_val > z_closest + z_eps
+0262:                 m_bool = tri_mask & (~occluded) & (patch_alpha > 127.5)
+0263: 
+0264:                 if not np.any(m_bool):
+0265:                     continue
+0266: 
+0267:                 atlas[py0:py1 + 1, px0:px1 + 1][m_bool] += patch[m_bool].astype(np.float32) * w
+0268:                 wsum[py0:py1 + 1, px0:px1 + 1][m_bool] += w
+0269: 
+0270:         proj_view("front", lambda nx, ny, nz, cx: max(0.0, -ny) ** 1.15 + (0.25 if ny <= 0.05 else 0.0), lambda x, y, z: ((x - bx0) / bw, (z - bz0) / bh), lambda x, y, z: y)
+0271:         proj_view("back", lambda nx, ny, nz, cx: max(0.0, ny) ** 1.15 + (0.25 if ny > 0.05 else 0.0), lambda x, y, z: ((bx1 - x) / bw, (z - bz0) / bh), lambda x, y, z: -y)
+0272:         proj_view("left", lambda nx, ny, nz, cx: max(0.0, -nx) ** 1.5 * 0.85, lambda x, y, z: ((by1 - y) / bd, (z - bz0) / bh), lambda x, y, z: x)
+0273:         proj_view("right", lambda nx, ny, nz, cx: max(0.0, nx) ** 1.5 * 0.85, lambda x, y, z: ((y - by0) / bd, (z - bz0) / bh), lambda x, y, z: -x)
+0274: 
+0275:         valid = wsum[:, :, 0] > 1e-4
+0276:         res_u8 = np.zeros((RES, RES, 3), dtype=np.uint8)
+0277:         res_u8[valid] = np.clip(atlas[valid] / wsum[valid], 0, 255).astype(np.uint8)
+0278:         if np.any(valid) and not np.all(valid):
+0279:             dist, (iy, ix) = distance_transform_edt(~valid, return_indices=True)
+0280:             bleed = (~valid) & (dist <= 64.0)
+0281:             res_u8[bleed] = res_u8[iy[bleed], ix[bleed]]
+0282:         Image.fromarray(res_u8, "RGB").save(tex_png)
+0283: 
+0284:         json.dump({"input_mesh": uv_obj, "tex_png": tex_png, "output_obj": out_obj, "apply_texture": True}, open(cfg_file, "w", encoding="utf-8"))
+0285:         r2 = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", PAINT_SCRIPT, "--", cfg_file], capture_output=True, text=True, creationflags=0x08000000)
+0286:         if r2.returncode != 0 or not os.path.exists(out_obj):
+0287:             raise RuntimeError(f"Falha ao exportar OBJ pintado:\n{r2.stderr}\n{r2.stdout}")
+0288: 
+0289:         if os.path.exists(out_mtl):
+0290:             mtl_txt = open(out_mtl, "r", encoding="utf-8", errors="replace").read()
+0291:             mtl_txt = mtl_txt.replace(tex_png, os.path.basename(tex_png)).replace(tex_png.replace("\\", "/"), os.path.basename(tex_png))
+0292:             open(out_mtl, "w", encoding="utf-8").write(mtl_txt)
+0293: 
+0294:         with zipfile.ZipFile(out_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+0295:             for fp in (out_obj, out_mtl, tex_png):
+0296:                 if os.path.exists(fp):
+0297:                     zf.write(fp, arcname=os.path.basename(fp))
+0298: 
+0299:         return out_obj, f"Pintura 2K De-Lit Unlit + Pacote ZIP ok ({len(data['tris'])} tris)"
+0300:     finally:
+0301:         for p in (uv_obj, uv_dump, cfg_file):
+0302:             if os.path.exists(p):
+0303:                 try: os.remove(p)
+0304:                 except Exception: pass
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts\paint_2x_views.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts
+================================================================================
+0001: import sys, os, json, bpy
+0002: from mathutils import Vector
+0003: 
+0004: cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], "r", encoding="utf-8"))
+0005: bpy.ops.wm.read_factory_settings(use_empty=True)
+0006: 
+0007: inp = cfg["input_mesh"]
+0008: if inp.lower().endswith(".obj"):
+0009:     bpy.ops.wm.obj_import(filepath=inp, forward_axis="NEGATIVE_Y", up_axis="Z")
+0010: else:
+0011:     bpy.ops.import_scene.gltf(filepath=inp)
+0012: 
+0013: meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+0014: if not meshes:
+0015:     raise RuntimeError("Nenhuma malha encontrada para pintura 2x.")
+0016: 
+0017: bpy.ops.object.select_all(action="DESELECT")
+0018: for o in meshes:
+0019:     o.select_set(True)
+0020: bpy.context.view_layer.objects.active = meshes.__getitem__(0)
+0021: if len(meshes) > 1:
+0022:     bpy.ops.object.join()
+0023: 
+0024: obj = bpy.context.view_layer.objects.active
+0025: obj.name = "Character_Mesh"
+0026: bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+0027: 
+0028: if not cfg.get("apply_texture"):
+0029:     bpy.ops.object.mode_set(mode="EDIT")
+0030:     bpy.ops.mesh.select_all(action="SELECT")
+0031:     bpy.ops.uv.smart_project(angle_limit=1.22, island_margin=0.008, area_weight=0.0, correct_aspect=True, scale_to_bounds=True)
+0032:     bpy.ops.object.mode_set(mode="OBJECT")
+0033: 
+0034:     pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+0035:     min_x, max_x = min(v.x for v in pts), max(v.x for v in pts)
+0036:     min_y, max_y = min(v.y for v in pts), max(v.y for v in pts)
+0037:     min_z, max_z = min(v.z for v in pts), max(v.z for v in pts)
+0038: 
+0039:     me = obj.data
+0040:     uv_layer = me.uv_layers.active.data
+0041:     mw = obj.matrix_world
+0042:     nmat = mw.to_3x3().inverted().transposed()
+0043:     dump_tris = []
+0044:     for poly in me.polygons:
+0045:         if len(poly.loop_indices) < 3:
+0046:             continue
+0047:         wn = (nmat @ poly.normal).normalized()
+0048:         l0 = poly.loop_indices.__getitem__(0)
+0049:         for k in range(1, len(poly.loop_indices) - 1):
+0050:             l1 = poly.loop_indices.__getitem__(k)
+0051:             l2 = poly.loop_indices.__getitem__(k + 1)
+0052:             vs, us = [], []
+0053:             for li in (l0, l1, l2):
+0054:                 wco = mw @ me.vertices[me.loops[li].vertex_index].co
+0055:                 vs.append([float(wco.x), float(wco.y), float(wco.z)])
+0056:                 uv = uv_layer[li].uv
+0057:                 us.append([float(uv.x), float(uv.y)])
+0058:             dump_tris.append({"vs": vs, "us": us, "n": [float(wn.x), float(wn.y), float(wn.z)]})
+0059: 
+0060:     bpy.ops.wm.obj_export(filepath=cfg["uv_obj"], export_selected_objects=True, forward_axis="NEGATIVE_Y", up_axis="Z", export_uv=True, export_normals=True, export_materials=False)
+0061:     json.dump({
+0062:         "bounds": {"min_x": float(min_x), "max_x": float(max_x), "min_y": float(min_y), "max_y": float(max_y), "min_z": float(min_z), "max_z": float(max_z)},
+0063:         "tris": dump_tris,
+0064:     }, open(cfg["dump_json"], "w", encoding="utf-8"))
+0065: else:
+0066:     img_bl = bpy.data.images.load(cfg["tex_png"], check_existing=True)
+0067:     img_bl.colorspace_settings.name = "sRGB"
+0068:     mat = bpy.data.materials.new(name="MAT_Character_Unlit")
+0069:     mat.use_nodes = True
+0070:     nt = mat.node_tree
+0071:     nt.nodes.clear()
+0072:     out_n = nt.nodes.new("ShaderNodeOutputMaterial")
+0073:     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+0074:     tex_n = nt.nodes.new("ShaderNodeTexImage")
+0075:     tex_n.image = img_bl
+0076:     if "Roughness" in bsdf.inputs: bsdf.inputs["Roughness"].default_value = 1.0
+0077:     if "Specular IOR Level" in bsdf.inputs: bsdf.inputs["Specular IOR Level"].default_value = 0.0
+0078:     if "Emission Strength" in bsdf.inputs: bsdf.inputs["Emission Strength"].default_value = 0.15
+0079:     nt.links.new(tex_n.outputs["Color"], bsdf.inputs["Base Color"])
+0080:     if "Emission Color" in bsdf.inputs:
+0081:         nt.links.new(tex_n.outputs["Color"], bsdf.inputs["Emission Color"])
+0082:     nt.links.new(bsdf.outputs["BSDF"], out_n.inputs["Surface"])
+0083:     obj.data.materials.clear()
+0084:     obj.data.materials.append(mat)
+0085:     bpy.ops.wm.obj_export(filepath=cfg["output_obj"], export_selected_objects=True, forward_axis="NEGATIVE_Y", up_axis="Z", export_uv=True, export_normals=True, export_materials=True)
+0086: 
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_blender_autorig.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, json, glob, subprocess, tempfile
+0002: 
+0003: BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+0004: AUTORIG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autorig.py")
+0005: 
+0006: def _scan_painted_objs():
+0007:     patterns = [
+0008:         r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\*.obj",
+0009:         r"J:\TacticsPVP_Art\Characters\03_WIP\**\*.obj"
+0010:     ]
+0011:     files = []
+0012:     for p in patterns:
+0013:         files.extend(glob.glob(p, recursive=True))
+0014:     try:
+0015:         files.sort(key=lambda x: (0 if "_painted2x.obj" in x else 1, -os.path.getmtime(x)))
+0016:     except Exception:
+0017:         pass
+0018:     fallback = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix_painted2x.obj"
+0019:     if not files:
+0020:         files = [fallback]
+0021:     return files
+0022: 
+0023: class TacticsBlenderAutoRig:
+0024:     @classmethod
+0025:     def INPUT_TYPES(cls):
+0026:         return {
+0027:             "required": {
+0028:                 "mesh_path": (_scan_painted_objs(),),
+0029:                 "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
+0030:                 "gender": (["F", "M"], {"default": "F"}),
+0031:             }
+0032:         }
+0033:     @classmethod
+0034:     def IS_CHANGED(cls, **kwargs):
+0035:         return float("nan")
+0036: 
+0037:     RETURN_TYPES = ("STRING", "STRING")
+0038:     RETURN_NAMES = ("rigged_glb_path", "rig_report")
+0039:     FUNCTION = "run_autorig"
+0040:     CATEGORY = "Tactics-PvP/3D Pipeline"
+0041: 
+0042:     def run_autorig(self, mesh_path, target_height_m=1.35, gender="F"):
+0043:         if not os.path.exists(mesh_path):
+0044:             raise FileNotFoundError(f"Malha nao encontrada: {mesh_path}")
+0045:         out_glb = os.path.splitext(mesh_path).__getitem__(0) + "_rigged.glb"
+0046:         report_file = tempfile.mktemp(suffix=".json")
+0047:         cfg_file = tempfile.mktemp(suffix=".json")
+0048:         cfg = {"input_mesh": mesh_path, "output_glb": out_glb, "report_json": report_file, "target_height_m": float(target_height_m), "gender": str(gender)}
+0049:         with open(cfg_file, "w", encoding="utf-8") as f:
+0050:             json.dump(cfg, f, indent=2)
+0051:         try:
+0052:             res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", AUTORIG_SCRIPT, "--", cfg_file], capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=0x08000000)
+0053:             if res.returncode != 0 or not os.path.exists(out_glb):
+0054:                 raise RuntimeError(f"Erro no AutoRig Blender:\n{res.stderr}\n{res.stdout}")
+0055:             rep = json.load(open(report_file, "r", encoding="utf-8")) if os.path.exists(report_file) else {}
+0056:             rep_txt = f"Ossos: {rep.get('bone_count')} | Skinning: {rep.get('skin_status')} | Altura: {rep.get('height_m',0):.3f}m"
+0057:             return (out_glb, rep_txt)
+0058:         finally:
+0059:             for tmp in (cfg_file, report_file):
+0060:                 if os.path.exists(tmp):
+0061:                     try: os.remove(tmp)
+0062:                     except Exception: pass
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts\autorig.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts
+================================================================================
+0001: import sys, json, math, bpy
+0002: from mathutils import Vector
+0003: 
+0004: cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], "r", encoding="utf-8"))
+0005: gender = str(cfg.get("gender", "F")).upper()
+0006: if gender not in ("F", "M"):
+0007:     gender = "F" if float(cfg["target_height_m"]) <= 1.38 else "M"
+0008: 
+0009: master_blend = rf"J:\TacticsPVP_Art\Characters\02_Master_Rigs\MasterBody_{gender}.blend"
+0010: bpy.ops.wm.open_mainfile(filepath=master_blend)
+0011: 
+0012: arm = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
+0013: base_mesh = next(o for o in bpy.context.scene.objects if o.type == "MESH")
+0014: 
+0015: arm.data.pose_position = 'REST'
+0016: if arm.animation_data:
+0017:     arm.animation_data.action = None
+0018:     for tr in arm.animation_data.nla_tracks:
+0019:         tr.mute = True
+0020: for pb in arm.pose.bones:
+0021:     pb.location = (0.0, 0.0, 0.0)
+0022:     pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+0023:     pb.rotation_euler = (0.0, 0.0, 0.0)
+0024:     pb.scale = (1.0, 1.0, 1.0)
+0025: bpy.context.view_layer.update()
+0026: 
+0027: arm_scale = float(arm.scale.x)
+0028: if abs(arm_scale - 1.0) > 1e-4:
+0029:     bpy.ops.object.select_all(action="DESELECT")
+0030:     base_mesh.select_set(True)
+0031:     bpy.context.view_layer.objects.active = base_mesh
+0032:     bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+0033:     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+0034: 
+0035:     bpy.ops.object.select_all(action="DESELECT")
+0036:     arm.select_set(True)
+0037:     bpy.context.view_layer.objects.active = arm
+0038:     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+0039: 
+0040:     for act in bpy.data.actions:
+0041:         fcurves = list(act.fcurves) if (hasattr(act, "fcurves") and act.fcurves) else []
+0042:         if not fcurves and hasattr(act, "layers"):
+0043:             for lyr in act.layers:
+0044:                 for st in lyr.strips:
+0045:                     for cb in st.channelbags:
+0046:                         fcurves.extend(cb.fcurves)
+0047:         for fc in fcurves:
+0048:             if fc.data_path.endswith(".location"):
+0049:                 for kp in fc.keyframe_points:
+0050:                     kp.co.y *= arm_scale
+0051:                     kp.handle_left.y *= arm_scale
+0052:                     kp.handle_right.y *= arm_scale
+0053: 
+0054: before = set(bpy.data.objects)
+0055: inp = cfg["input_mesh"]
+0056: if inp.lower().endswith(".obj"):
+0057:     bpy.ops.wm.obj_import(filepath=inp, forward_axis="NEGATIVE_Y", up_axis="Z")
+0058: else:
+0059:     bpy.ops.import_scene.gltf(filepath=inp)
+0060: 
+0061: imp_meshes = [o for o in bpy.data.objects if o not in before and o.type == "MESH"]
+0062: imp_others = [o for o in bpy.data.objects if o not in before and o.type != "MESH"]
+0063: bpy.ops.object.select_all(action="DESELECT")
+0064: for o in imp_meshes:
+0065:     o.select_set(True)
+0066:     bpy.context.view_layer.objects.active = o
+0067:     bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+0068:     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+0069: bpy.context.view_layer.objects.active = imp_meshes.__getitem__(0)
+0070: if len(imp_meshes) > 1:
+0071:     bpy.ops.object.join()
+0072: 
+0073: cm = bpy.context.view_layer.objects.active
+0074: cm.name = "Character_Rigged_Mesh"
+0075: 
+0076: pts0 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+0077: cur_h0 = max(max(v.z for v in pts0) - min(v.z for v in pts0), 1e-4)
+0078: sf0 = float(cfg["target_height_m"]) / cur_h0
+0079: cm.scale = (sf0, sf0, sf0)
+0080: bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+0081: 
+0082: pts1 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+0083: cm.location = (-0.5 * (min(v.x for v in pts1) + max(v.x for v in pts1)), -0.5 * (min(v.y for v in pts1) + max(v.y for v in pts1)), -min(v.z for v in pts1))
+0084: bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+0085: 
+0086: H_chk = float(cfg["target_height_m"])
+0087: top_xs = [abs(v.co.x) for v in cm.data.vertices if v.co.z > 0.85 * H_chk]
+0088: bot_xs = [abs(v.co.x) for v in cm.data.vertices if v.co.z < 0.15 * H_chk]
+0089: if (max(top_xs) if top_xs else 0.0) > (max(bot_xs) if bot_xs else 0.0) * 1.15:
+0090:     cm.rotation_euler = (math.radians(180.0), 0.0, 0.0)
+0091:     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+0092: 
+0093: pts_base = [base_mesh.matrix_world @ Vector(c) for c in base_mesh.bound_box]
+0094: base_front_y = min(v.y for v in pts_base)
+0095: pts_cm = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+0096: if abs(max(v.y for v in pts_cm)) > abs(min(v.y for v in pts_cm)) * 1.15 and abs(base_front_y) > abs(max(v.y for v in pts_base)):
+0097:     cm.rotation_euler = (0.0, 0.0, math.radians(180.0))
+0098:     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+0099: 
+0100: pts2 = [cm.matrix_world @ Vector(c) for c in cm.bound_box]
+0101: cm.location = (-0.5 * (min(v.x for v in pts2) + max(v.x for v in pts2)), -0.5 * (min(v.y for v in pts2) + max(v.y for v in pts2)), -min(v.z for v in pts2))
+0102: bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+0103: 
+0104: cm.vertex_groups.clear()
+0105: for vg in base_mesh.vertex_groups:
+0106:     cm.vertex_groups.new(name=vg.name)
+0107: 
+0108: dt = cm.modifiers.new(name="WeightTransfer", type="DATA_TRANSFER")
+0109: dt.object = base_mesh
+0110: dt.use_vert_data = True
+0111: dt.data_types_verts = {"VGROUP_WEIGHTS"}
+0112: dt.vert_mapping = "POLYINTERP_NEAREST"
+0113: bpy.ops.object.modifier_apply(modifier=dt.name)
+0114: 
+0115: H_lim = float(cfg["target_height_m"])
+0116: head_vg = cm.vertex_groups.get("mixamorig:Head")
+0117: h1_vg = cm.vertex_groups.get("Hair_01")
+0118: h2_vg = cm.vertex_groups.get("Hair_02")
+0119: h3_vg = cm.vertex_groups.get("Hair_03")
+0120: 
+0121: if head_vg:
+0122:     other_vgs = [vg for vg in cm.vertex_groups if vg.name not in ("mixamorig:Head", "Hair_01", "Hair_02", "Hair_03")]
+0123:     for v in cm.data.vertices:
+0124:         rz = v.co.z / max(H_lim, 1e-4)
+0125:         is_head = rz >= 0.785
+0126:         is_long_hair = (0.50 <= rz < 0.86) and (v.co.y > 0.045 * H_lim) and (abs(v.co.x) < 0.13 * H_lim)
+0127:         if is_head or is_long_hair:
+0128:             for vg in other_vgs:
+0129:                 vg.remove([v.index])
+0130:             if is_long_hair and h1_vg and h2_vg and h3_vg and rz < 0.82:
+0131:                 t_hair = max(0.0, min(1.0, (0.82 - rz) / 0.30))
+0132:                 w_head = max(0.0, 1.0 - t_hair * 2.4)
+0133:                 w_h1 = max(0.0, 1.0 - abs(t_hair - 0.30) * 3.0)
+0134:                 w_h2 = max(0.0, 1.0 - abs(t_hair - 0.65) * 3.0)
+0135:                 w_h3 = max(0.0, (t_hair - 0.55) * 2.2)
+0136:                 tot = max(w_head + w_h1 + w_h2 + w_h3, 1e-5)
+0137:                 head_vg.add([v.index], w_head / tot, "REPLACE")
+0138:                 h1_vg.add([v.index], w_h1 / tot, "REPLACE")
+0139:                 h2_vg.add([v.index], w_h2 / tot, "REPLACE")
+0140:                 h3_vg.add([v.index], w_h3 / tot, "REPLACE")
+0141:             else:
+0142:                 head_vg.add([v.index], 1.0, "REPLACE")
+0143: 
+0144: def dist_to_seg(p, a, b):
+0145:     ab = b - a
+0146:     l2 = ab.length_squared
+0147:     if l2 < 1e-8:
+0148:         return (p - a).length
+0149:     t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
+0150:     proj = a + t * ab
+0151:     return (p - proj).length
+0152: 
+0153: arm_bone_objs = [b for b in arm.data.bones if any(k in b.name for k in ("Shoulder", "Arm", "Hand", "Finger"))]
+0154: body_leg_bone_objs = [b for b in arm.data.bones if any(k in b.name for k in ("Hips", "Spine", "UpLeg", "Leg", "Foot", "Toe"))]
+0155: 
+0156: arm_segs = [(b.head_local.copy(), b.tail_local.copy(), b.name) for b in arm_bone_objs]
+0157: body_leg_segs = [(b.head_local.copy(), b.tail_local.copy(), b.name) for b in body_leg_bone_objs]
+0158: 
+0159: arm_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Shoulder", "Arm", "Hand", "Finger"))]
+0160: body_leg_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Hips", "Spine", "UpLeg", "Leg", "Foot", "Toe"))]
+0161: 
+0162: for v in cm.data.vertices:
+0163:     rz = v.co.z / max(H_lim, 1e-4)
+0164:     if rz < 0.785:
+0165:         p = v.co
+0166:         d_arm = min((dist_to_seg(p, a, b) for a, b, _ in arm_segs), default=1e9) if arm_segs else 1e9
+0167:         d_body = min((dist_to_seg(p, a, b) for a, b, _ in body_leg_segs), default=1e9) if body_leg_segs else 1e9
+0168: 
+0169:         if d_arm < d_body * 0.92:
+0170:             for vg in body_leg_vgs:
+0171:                 try:
+0172:                     vg.remove([v.index])
+0173:                 except RuntimeError:
+0174:                     pass
+0175:             has_w = False
+0176:             for vg in arm_vgs:
+0177:                 try:
+0178:                     if vg.weight(v.index) > 0.0:
+0179:                         has_w = True
+0180:                         break
+0181:                 except RuntimeError:
+0182:                     pass
+0183:             if not has_w and arm_segs:
+0184:                 best_bone = min(arm_segs, key=lambda sb: dist_to_seg(p, sb[0], sb[1]))[2]
+0185:                 target_vg = cm.vertex_groups.get(best_bone)
+0186:                 if target_vg:
+0187:                     target_vg.add([v.index], 1.0, "REPLACE")
+0188:         else:
+0189:             for vg in arm_vgs:
+0190:                 try:
+0191:                     vg.remove([v.index])
+0192:                 except RuntimeError:
+0193:                     pass
+0194:             has_w = False
+0195:             for vg in body_leg_vgs:
+0196:                 try:
+0197:                     if vg.weight(v.index) > 0.0:
+0198:                         has_w = True
+0199:                         break
+0200:                 except RuntimeError:
+0201:                     pass
+0202:             if not has_w and body_leg_segs:
+0203:                 best_bone = min(body_leg_segs, key=lambda sb: dist_to_seg(p, sb[0], sb[1]))[2]
+0204:                 target_vg = cm.vertex_groups.get(best_bone)
+0205:                 if target_vg:
+0206:                     target_vg.add([v.index], 1.0, "REPLACE")
+0207: 
+0208: bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
+0209: bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
+0210: bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+0211: bpy.ops.object.mode_set(mode="OBJECT")
+0212: 
+0213: cm.parent = arm
+0214: amod = cm.modifiers.new(name="Armature", type="ARMATURE")
+0215: amod.object = arm
+0216: 
+0217: bpy.data.objects.remove(base_mesh, do_unlink=True)
+0218: for o in imp_others:
+0219:     bpy.data.objects.remove(o, do_unlink=True)
+0220: 
+0221: arm.data.pose_position = 'POSE'
+0222: if not arm.animation_data:
+0223:     arm.animation_data_create()
+0224: for tr in list(arm.animation_data.nla_tracks):
+0225:     arm.animation_data.nla_tracks.remove(tr)
+0226: 
+0227: all_acts = [a for a in bpy.data.actions if a.users > 0 or a.use_fake_user]
+0228: all_acts.sort(key=lambda a: (0 if a.name == "Idle" else 1, a.name))
+0229: 
+0230: for act in all_acts:
+0231:     tr = arm.animation_data.nla_tracks.new()
+0232:     tr.name = act.name
+0233:     tr.mute = (act.name != "Idle")
+0234:     f0, f1 = int(act.frame_range.__getitem__(0)), int(act.frame_range.__getitem__(1))
+0235:     if f1 <= f0:
+0236:         f1 = f0 + 30
+0237:     st = tr.strips.new(act.name, 1, act)
+0238:     st.action_frame_start = f0
+0239:     st.action_frame_end = f1
+0240: 
+0241: if bpy.data.actions.get("Idle"):
+0242:     arm.animation_data.action = bpy.data.actions.get("Idle")
+0243: bpy.context.scene.frame_set(1)
+0244: 
+0245: bpy.ops.object.select_all(action="DESELECT")
+0246: arm.select_set(True)
+0247: cm.select_set(True)
+0248: bpy.ops.export_scene.gltf(filepath=cfg["output_glb"], export_format="GLB", use_selection=True, export_yup=True, export_skins=True, export_animations=True, export_nla_strips=True)
+0249: json.dump({"bone_count": len(arm.data.bones), "skin_status": f"SINGLE_MESH_{gender}_OK", "height_m": float(cfg["target_height_m"])}, open(cfg["report_json"], "w", encoding="utf-8"))
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_inspect_export_3d.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, glob, shutil, subprocess, trimesh, torch
+0002: import numpy as np
+0003: from PIL import Image
+0004: try:
+0005:     from comfy_api.latest._util.geometry_types import MESH
+0006: except Exception:
+0007:     MESH = object
+0008: from aiohttp import web
+0009: import server
+0010: if not hasattr(server.PromptServer, 'instance'):
+0011:     class _DummyRoutes:
+0012:         def post(self, *a, **k): return lambda f: f
+0013:     class _DummyServer:
+0014:         routes = _DummyRoutes()
+0015:     server.PromptServer.instance = _DummyServer()
+0016: 
+0017: BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+0018: OUT_3D = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"
+0019: WIP_DIR = r"J:\TacticsPVP_Art\Characters\03_WIP"
+0020: COMFY_OUT_3D = r"J:\TacticsPVP_Art\AI\ComfyUI\output\3d"
+0021: DEST_MODELS = r"J:\TacticsPVP_Art\Characters\04_Ready_Godot\Characters"
+0022: ANIMS = [
+0023:     "Idle", "Idle_To", "walking", "Running", "hit",
+0024:     "Impact", "Critical_Impact", "Critical_Defend",
+0025:     "Dodge", "Parry", "Jump_Up", "Jump_Down",
+0026:     "Death_forward", "Death_Back"
+0027: ]
+0028: 
+0029: def _scan_glbs():
+0030:     files = sorted(
+0031:         glob.glob(os.path.join(WIP_DIR, "**", "*.glb"), recursive=True) +
+0032:         glob.glob(os.path.join(WIP_DIR, "**", "*.obj"), recursive=True) +
+0033:         glob.glob(os.path.join(DEST_MODELS, "*.glb")) +
+0034:         glob.glob(os.path.join(OUT_3D, "*.glb")) +
+0035:         glob.glob(os.path.join(OUT_3D, "*.obj")),
+0036:         key=os.path.getmtime,
+0037:         reverse=True
+0038:     )
+0039:     return ["(Aguardar Geracao 3D)"] + files
+0040: 
+0041: def _resolve_glb(selected, piped, force_existing=False):
+0042:     if force_existing and selected and os.path.exists(selected):
+0043:         return selected
+0044:     if not force_existing and piped and os.path.exists(piped):
+0045:         return piped
+0046:     if selected and os.path.exists(selected):
+0047:         return selected
+0048:     glbs = _scan_glbs()
+0049:     cand = glbs[1] if len(glbs) > 1 else None
+0050:     return cand if cand and os.path.exists(cand) else None
+0051: 
+0052: @server.PromptServer.instance.routes.post("/tactics/stage_preview_3d")
+0053: async def api_stage_preview_3d(request):
+0054:     data = await request.json()
+0055:     glb = _resolve_glb(data.get("selected_glb", ""), data.get("glb_path", ""), True)
+0056:     if not glb:
+0057:         return web.json_response({"ok": False, "message": "Nenhum arquivo 3D (.glb/.obj) encontrado."})
+0058:     os.makedirs(COMFY_OUT_3D, exist_ok=True)
+0059:     if glb.lower().endswith(".obj"):
+0060:         stem = os.path.splitext(os.path.basename(glb))[0]
+0061:         fname = f"preview_{stem}.glb"
+0062:         dst_glb = os.path.join(COMFY_OUT_3D, fname)
+0063:         scene_or_mesh = trimesh.load(glb)
+0064:         scene_or_mesh.export(dst_glb)
+0065:     else:
+0066:         fname = f"preview_{os.path.basename(glb)}"
+0067:         shutil.copy2(glb, os.path.join(COMFY_OUT_3D, fname))
+0068:     return web.json_response({"ok": True, "filename": fname, "subfolder": "3d", "type": "output"})
+0069: 
+0070: @server.PromptServer.instance.routes.post("/tactics/inspect_anim_3d")
+0071: async def api_inspect_anim_3d(request):
+0072:     data = await request.json()
+0073:     anim = data.get("anim", "Idle")
+0074:     glb = _resolve_glb(data.get("selected_glb", ""), data.get("glb_path", ""), True)
+0075:     if not glb:
+0076:         return web.json_response({"ok": False, "message": "Nenhum GLB encontrado."})
+0077:     py_expr = (
+0078:         f"import bpy; [bpy.data.objects.remove(o, do_unlink=True) for o in list(bpy.data.objects)]; "
+0079:         f"bpy.ops.import_scene.gltf(filepath=r'{glb}'); "
+0080:         f"[setattr(o, 'hide_viewport', True) for o in bpy.data.objects if 'icosphere' in o.name.lower() or o.type == 'EMPTY']; "
+0081:         f"arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None); "
+0082:         f"act = bpy.data.actions.get('{anim}'); "
+0083:         f"(arm and act and (setattr(arm.animation_data_create(), 'action', act), setattr(bpy.context.scene, 'frame_start', int(act.frame_range[0])), setattr(bpy.context.scene, 'frame_end', int(act.frame_range[1])), bpy.ops.screen.animation_play())); "
+0084:         f"[setattr(s.shading, 'type', 'MATERIAL') for a in bpy.context.screen.areas if a.type == 'VIEW_3D' for s in a.spaces if s.type == 'VIEW_3D']"
+0085:     )
+0086:     subprocess.Popen([BLENDER_EXE, "--python-expr", py_expr])
+0087:     return web.json_response({"ok": True, "message": f"Abrindo {os.path.basename(glb)} tocando '{anim}'..."})
+0088: 
+0089: @server.PromptServer.instance.routes.post("/tactics/export_final_3d")
+0090: async def api_export_final_3d(request):
+0091:     data = await request.json()
+0092:     clean = "".join(c for c in data.get("name", "").strip() if c.isalnum() or c in ("_", "-"))
+0093:     if not clean:
+0094:         return web.json_response({"ok": False, "message": "Digite um nome de arquivo valido."})
+0095:     glb = _resolve_glb(data.get("selected_glb", ""), data.get("glb_path", ""), True)
+0096:     if not glb:
+0097:         return web.json_response({"ok": False, "message": "Nenhum GLB encontrado."})
+0098:     os.makedirs(DEST_MODELS, exist_ok=True)
+0099:     dest = os.path.join(DEST_MODELS, f"{clean}.glb")
+0100: 
+0101:     arena_dir = os.path.join(WIP_DIR, clean)
+0102:     os.makedirs(arena_dir, exist_ok=True)
+0103:     arena_dest = os.path.join(arena_dir, f"{clean}_arena.glb")
+0104:     shutil.copy2(glb, arena_dest)
+0105: 
+0106:     py_slim = (
+0107:         f"import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); "
+0108:         f"bpy.ops.import_scene.gltf(filepath=r'{glb}'); "
+0109:         f"[bpy.data.actions.remove(a) for a in list(bpy.data.actions) if a.name not in ('Idle', 'Idle_To')]; "
+0110:         f"arm = next((o for o in bpy.data.objects if o.type == 'ARMATURE'), None); "
+0111:         f"(arm and arm.animation_data and [arm.animation_data.nla_tracks.remove(t) for t in list(arm.animation_data.nla_tracks) if t.name not in ('Idle', 'Idle_To')]); "
+0112:         f"bpy.ops.export_scene.gltf(filepath=r'{dest}', export_format='GLB', export_yup=True, export_skins=True, export_animations=True, export_nla_strips=True)"
+0113:     )
+0114:     res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", py_slim], capture_output=True, text=True, creationflags=0x08000000)
+0115:     if res.returncode != 0 or not os.path.exists(dest):
+0116:         shutil.copy2(glb, dest)
+0117:     return web.json_response({"ok": True, "message": f"Exportado para Godot 4 (enxuto Idle + Idle_To): {dest} | Arena GLB arquivado em: {arena_dest}"})
+0118: 
+0119: class TacticsInspectAndExport3D:
+0120:     @classmethod
+0121:     def INPUT_TYPES(cls):
+0122:         return {
+0123:             "required": {
+0124:                 "modo_apenas_preview": ("BOOLEAN", {"default": False, "label_on": "SIM (Carregar Pronto)", "label_off": "NAO (Usar Geracao 3D)"}),
+0125:                 "arquivo_existente": (_scan_glbs(),),
+0126:                 "animacao_preview": (ANIMS, {"default": "Idle"}),
+0127:                 "nome_arquivo": ("STRING", {"default": "Lutador_F"}),
+0128:             },
+0129:             "optional": {
+0130:                 "final_rigged_glb": ("STRING", {"forceInput": True}),
+0131:                 "pipeline_report": ("STRING", {"forceInput": True}),
+0132:             }
+0133:         }
+0134:     RETURN_TYPES = ("MESH",)
+0135:     RETURN_NAMES = ("malha",)
+0136:     FUNCTION = "done"
+0137:     OUTPUT_NODE = True
+0138:     CATEGORY = "Tactics-PvP/3D Pipeline"
+0139:     def done(self, modo_apenas_preview, arquivo_existente, animacao_preview, nome_arquivo, final_rigged_glb="", pipeline_report="", glb_path="", **kwargs):
+0140:         glb = _resolve_glb(arquivo_existente, final_rigged_glb or glb_path, modo_apenas_preview)
+0141:         m = trimesh.load(glb) if (glb and os.path.exists(glb)) else trimesh.creation.box()
+0142:         if isinstance(m, trimesh.Scene):
+0143:             meshes = [g for g in m.geometry.values() if isinstance(g, trimesh.Trimesh) and len(g.faces) > 20]
+0144:             m = trimesh.util.concatenate(meshes) if meshes else trimesh.creation.box()
+0145: 
+0146:         if glb and glb.lower().endswith(".obj"):
+0147:             ext = m.bounding_box.extents
+0148:             if len(ext) == 3 and ext[2] > ext[1] * 1.15:
+0149:                 m.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2.0, [1.0, 0.0, 0.0]))
+0150: 
+0151:         verts = torch.tensor(m.vertices, dtype=torch.float32)
+0152:         faces = torch.tensor(m.faces, dtype=torch.int64)
+0153:         norms = torch.tensor(m.vertex_normals, dtype=torch.float32).unsqueeze(0) if (hasattr(m, "vertex_normals") and m.vertex_normals is not None) else None
+0154:         uvs = None
+0155:         if hasattr(m.visual, "uv") and m.visual.uv is not None:
+0156:             uv_np = np.array(m.visual.uv, dtype=np.float32).copy()
+0157:             uv_np[:, 1] = 1.0 - uv_np[:, 1]
+0158:             uvs = torch.tensor(uv_np, dtype=torch.float32).unsqueeze(0)
+0159: 
+0160:         tex = None
+0161:         try:
+0162:             img = None
+0163:             if hasattr(m.visual, "material") and m.visual.material is not None:
+0164:                 mat = m.visual.material
+0165:                 if hasattr(mat, "baseColorTexture") and mat.baseColorTexture is not None:
+0166:                     img = mat.baseColorTexture
+0167:                 elif hasattr(mat, "image") and mat.image is not None:
+0168:                     img = mat.image
+0169:             if img is None and glb and os.path.exists(glb):
+0170:                 base_cand = os.path.splitext(glb)[0].replace("_painted2x", "") + "_albedo2k.png"
+0171:                 if os.path.exists(base_cand):
+0172:                     img = Image.open(base_cand).convert("RGB")
+0173:             if img is not None:
+0174:                 if isinstance(img, np.ndarray):
+0175:                     img = Image.fromarray(img)
+0176:                 if isinstance(img, Image.Image):
+0177:                     tex = torch.from_numpy(np.array(img.convert("RGB"), dtype=np.float32) / 255.0).unsqueeze(0)
+0178:         except Exception:
+0179:             pass
+0180: 
+0181:         mesh_obj = MESH(verts.unsqueeze(0), faces.unsqueeze(0), uvs=uvs, normals=norms, texture=tex, unlit=True)
+0182:         return {"ui": {"text": [f"GLB: {glb}\n{pipeline_report}"]}, "result": (mesh_obj,)}
+
+
+================================================================================
+FILE: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_free_vram.py
+DIR: J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline
+================================================================================
+0001: import os, gc, ctypes, torch, comfy.model_management as mm
+0002: 
+0003: class AnyType(str):
+0004:     def __ne__(self, __value: object) -> bool:
+0005:         return False
+0006: 
+0007: ANY = AnyType("*")
+0008: 
+0009: class TacticsFreeVRAM:
+0010:     @classmethod
+0011:     def INPUT_TYPES(cls):
+0012:         return {"required": {"passthrough": (ANY,)}}
+0013: 
+0014:     RETURN_TYPES = (ANY,)
+0015:     RETURN_NAMES = ("passthrough",)
+0016:     FUNCTION = "free_vram"
+0017:     CATEGORY = "Tactics-PvP/Utils"
+0018: 
+0019:     def free_vram(self, **kwargs):
+0020:         mm.unload_all_models()
+0021:         mm.soft_empty_cache()
+0022:         gc.collect()
+0023:         if torch.cuda.is_available():
+0024:             torch.cuda.empty_cache()
+0025:             torch.cuda.ipc_collect()
+0026:         if os.name == "nt":
+0027:             ctypes.windll.psapi.EmptyWorkingSet(ctypes.windll.kernel32.GetCurrentProcess())
+0028:         val = kwargs.get("passthrough", next(iter(kwargs.values()), None))
+0029:         return (val,)
+

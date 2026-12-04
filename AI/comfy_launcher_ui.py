@@ -1,5 +1,14 @@
 import os, sys, re, time, socket, subprocess, threading, webbrowser, py_compile
 import tkinter as tk
+IPC_PORT = 48188
+
+def _notify_existing_instance():
+    try:
+        with socket.create_connection(("127.0.0.1", IPC_PORT), timeout=0.35) as s:
+            s.sendall(b"SHOW")
+            return True
+    except Exception:
+        return False
 from tkinter.scrolledtext import ScrolledText
 import pystray
 from PIL import Image, ImageDraw
@@ -52,11 +61,19 @@ class ComfyLauncherApp:
         self.log_box.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         self.log_box.configure(state=tk.DISABLED)
 
-        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
+        self._ignore_unmap_until = time.monotonic() + 1.2
+        self.root.protocol("WM_DELETE_WINDOW", self.hide_to_tray)
         self.root.bind("<Unmap>", self._on_minimize)
-        self.root.withdraw()
+        self._start_ipc_server()
         self._start_tray()
-        self.log("[Launcher] Pronto na bandeja do sistema.\n")
+        if self._port_open():
+            self.set_status(True)
+            self.root.withdraw()
+            self.log("[Launcher] Servidor ja online. Minimizado na bandeja.\n")
+        else:
+            self.root.deiconify()
+            self.root.lift()
+            self.log("[Launcher] Servidor offline. Clique em Iniciar.\n")
         self._tick()
 
     def _build_tray_image(self, online=False):
@@ -82,13 +99,36 @@ class ComfyLauncherApp:
         self.tray_icon = pystray.Icon("TacticsPVP_ComfyLauncher", self._build_tray_image(False), "ComfyUI Server - Tactics PVP", menu)
         threading.Thread(target=self.tray_icon.run, daemon=True).start()
 
+    def _start_ipc_server(self):
+        def _serve():
+            srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            try:
+                srv.bind(("127.0.0.1", IPC_PORT))
+                srv.listen(5)
+                while True:
+                    conn, _ = srv.accept()
+                    with conn:
+                        msg = conn.recv(32)
+                        if msg == b"SHOW":
+                            self.root.after(0, self.show_window)
+            except Exception:
+                pass
+        threading.Thread(target=_serve, daemon=True).start()
+
+    def hide_to_tray(self):
+        self.root.withdraw()
+
     def show_window(self):
+        self._ignore_unmap_until = time.monotonic() + 1.0
         self.root.deiconify()
         self.root.state("normal")
         self.root.lift()
         self.root.focus_force()
 
     def _on_minimize(self, event):
+        if time.monotonic() < getattr(self, "_ignore_unmap_until", 0.0):
+            return
         if event.widget is self.root and self.root.state() == "iconic":
             self.root.withdraw()
 
@@ -195,6 +235,7 @@ class ComfyLauncherApp:
             if self._port_open():
                 self.set_status(True)
                 self.log(f"[Launcher] Servidor online em {URL}\n")
+                self.root.after(0, self.hide_to_tray)
                 if open_tab:
                     webbrowser.open_new_tab(URL)
                 return
@@ -242,6 +283,8 @@ class ComfyLauncherApp:
         self.root.destroy()
 
 if __name__ == "__main__":
+    if _notify_existing_instance():
+        sys.exit(0)
     root = tk.Tk()
     app = ComfyLauncherApp(root)
     root.mainloop()

@@ -55,18 +55,22 @@ app.registerExtension({
                 const origExec = this.onExecuted;
                 this.onExecuted = function (msg) {
                     origExec?.apply(this, arguments);
-                    const rawTxt = Array.isArray(msg?.text) ? String(msg.text) : String(msg?.text || "");
-                    const m = rawTxt.match(/GLB:\s*(.+\.glb)/i);
-                    if (m && m) {
-                        const full = m.trim();
+                    const rawTxt = Array.isArray(msg?.text) ? String(msg.text ?? "") : String(msg?.text || "");
+                    const m = rawTxt.match(/GLB:\s*(.+\.(?:glb|obj))/i);
+                    if (m && m[1]) {
+                        const full = m[1].trim();
                         this._lastGlb = full;
-                        const stem = full.split(/[\\/]/).pop().replace(/\.glb$/i, "");
-                        const nw = this.widgets?.find((x) => x.name === "nome_arquivo");
-                        if (nw) nw.value = stem;
                         const aw = this.widgets?.find((x) => x.name === "arquivo_existente");
                         if (aw && Array.isArray(aw.options?.values)) {
                             if (!aw.options.values.includes(full)) aw.options.values.unshift(full);
                             aw.value = full;
+                        }
+                        const nw = this.widgets?.find((x) => x.name === "nome_arquivo");
+                        if (nw && full.toLowerCase().endsWith(".glb")) {
+                            if (!nw.value || nw.value === "Lutador_F" || nw.value === "Aprendiz_M_rigged" || nw.value === "null") {
+                                const stem = full.split(/[\\/]/).pop().replace(/\.glb$/i, "");
+                                nw.value = stem;
+                            }
                         }
                     }
                 };

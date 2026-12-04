@@ -6,7 +6,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 
 inp = cfg["input_mesh"]
 if inp.lower().endswith(".obj"):
-    bpy.ops.wm.obj_import(filepath=inp, forward_axis="NEGATIVE_Y", up_axis="Z")
+    bpy.ops.wm.obj_import(filepath=inp, forward_axis="Z", up_axis="Y")
 else:
     bpy.ops.import_scene.gltf(filepath=inp)
 
@@ -30,7 +30,7 @@ pts0 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
 dy0 = max(v.y for v in pts0) - min(v.y for v in pts0)
 dz0 = max(v.z for v in pts0) - min(v.z for v in pts0)
 if dy0 > dz0 * 1.15:
-    obj.rotation_euler = (math.radians(90.0), 0.0, 0.0)
+    obj.rotation_euler = (math.radians(-90.0), 0.0, 0.0)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
 bm = bmesh.new()

@@ -2,5 +2,8 @@
   "github.copilot.chat.codesearch.enabled": false,
   "chat.implicitContext.enabled": {
     "panel": "never"
-  }
+  },
+  "chat.agent.defaultMode": "agent",
+  "chat.agent.enabled": true,
+  "chat.permissions.default": "autopilot"
 }

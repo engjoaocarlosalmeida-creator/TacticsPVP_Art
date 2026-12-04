@@ -1,4 +1,4 @@
-import os, trimesh, torch, numpy as np
+import os, glob, trimesh, torch, numpy as np
 from PIL import Image
 from .paint_2x_blender import paint_from_2x_views, slice_and_upscale_views
 
@@ -7,18 +7,39 @@ try:
 except Exception:
     MESH = object
 
+def _scan_clean_objs():
+    patterns = [
+        r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\*.obj",
+        r"J:\TacticsPVP_Art\Characters\03_WIP\**\*.obj"
+    ]
+    files = []
+    for p in patterns:
+        files.extend(glob.glob(p, recursive=True))
+    clean_files = [f for f in files if not f.endswith("_painted2x.obj")]
+    try:
+        clean_files.sort(key=os.path.getmtime, reverse=True)
+    except Exception:
+        pass
+    fallback = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix.obj"
+    if not clean_files:
+        clean_files = [fallback]
+    return clean_files
+
 class TacticsPaint2XViews:
     @classmethod
     def INPUT_TYPES(cls):
         return {
             "required": {
-                "clean_obj_path": ("STRING", {"forceInput": True}),
+                "clean_obj_path": (_scan_clean_objs(),),
                 "views_2x_dir": ("STRING", {"default": r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"}),
             },
             "optional": {
                 "concept_sheet_path": ("STRING", {"default": "", "forceInput": True}),
             }
         }
+    @classmethod
+    def IS_CHANGED(cls, **kwargs):
+        return float("nan")
     RETURN_TYPES = ("STRING", "MESH", "STRING")
     RETURN_NAMES = ("painted_obj_path", "preview_mesh", "paint_report")
     FUNCTION = "run_paint"

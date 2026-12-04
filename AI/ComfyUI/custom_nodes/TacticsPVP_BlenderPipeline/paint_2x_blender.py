@@ -19,12 +19,13 @@ def _delight_albedo(rgb, alpha):
 def _load_2x_view(path):
     im = Image.open(path).convert("RGBA")
     arr = np.array(im, dtype=np.uint8)
-    alpha = arr[:, :, 3] > 128
+    alpha_channel = arr[:, :, 3]
+    alpha = alpha_channel > 128
     rgb_clean = _delight_albedo(arr[:, :, :3], alpha)
     ys, xs = np.where(alpha)
     if len(ys) == 0:
-        return rgb_clean, (0.0, float(arr.shape.__getitem__(1)), 0.0, float(arr.shape.__getitem__(0)))
-    return rgb_clean, (float(xs.min()), float(xs.max()), float(ys.min()), float(ys.max()))
+        return rgb_clean, alpha_channel, (0.0, float(arr.shape.__getitem__(1)), 0.0, float(arr.shape.__getitem__(0)))
+    return rgb_clean, alpha_channel, (float(xs.min()), float(xs.max()), float(ys.min()), float(ys.max()))
 
 def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
     """
@@ -61,7 +62,8 @@ def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
             return src_dir
     else:
         sheet_path = concept_sheet_path_or_dir
-        out_dir = output_dir if output_dir else os.path.dirname(sheet_path)
+        default_hy = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"
+        out_dir = output_dir if output_dir else (default_hy if os.path.isdir(default_hy) else os.path.dirname(sheet_path))
         os.makedirs(out_dir, exist_ok=True)
 
     if os.path.exists(sheet_path) and os.path.isfile(sheet_path):
@@ -76,9 +78,25 @@ def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
             "right": im.crop((col_w, 0, 2 * col_w, h)).transpose(Image.FLIP_LEFT_RIGHT)
         }
         for k, vimg in views_dict.items():
+            arr_v = np.array(vimg.convert("RGBA"), dtype=np.uint8)
+            border_pixels = np.concatenate([
+                arr_v[0, :, :3],
+                arr_v[-1, :, :3],
+                arr_v[:, 0, :3],
+                arr_v[:, -1, :3]
+            ], axis=0)
+            bg = np.median(border_pixels, axis=0)
+            color_dist = np.sqrt(np.sum((arr_v[:, :, :3].astype(np.float32) - bg.astype(np.float32)) ** 2, axis=-1))
+            alpha_mask = np.where(color_dist > 22.0, 255, 0).astype(np.uint8)
+            kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
+            alpha_mask = cv2.morphologyEx(alpha_mask, cv2.MORPH_CLOSE, kernel)
+            alpha_mask = cv2.morphologyEx(alpha_mask, cv2.MORPH_OPEN, kernel)
+            arr_v[:, :, 3] = alpha_mask
+            vimg_rgba = Image.fromarray(arr_v, "RGBA")
+
             # 2X upscale using Lanczos
-            uw, uh = vimg.width * 2, vimg.height * 2
-            up_img = vimg.resize((uw, uh), Image.Resampling.LANCZOS)
+            uw, uh = vimg_rgba.width * 2, vimg_rgba.height * 2
+            up_img = vimg_rgba.resize((uw, uh), Image.Resampling.LANCZOS)
             out_path = os.path.join(out_dir, f"input_{k}_2x.png")
             up_img.save(out_path)
 
@@ -126,7 +144,7 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
         z_eps = 0.008 * max_extent
 
         def proj_view(vkey, weight_fn, coord_fn, depth_fn):
-            img, (x0, x1, y0, y1) = views.__getitem__(vkey)
+            img, alpha_img, (x0, x1, y0, y1) = views.__getitem__(vkey)
             vw, vh = max(x1 - x0, 1.0), max(y1 - y0, 1.0)
             img_h, img_w = img.shape[:2]
 
@@ -213,6 +231,7 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
                 patch_h = py1 - py0 + 1
                 M = cv2.getAffineTransform(src, dst - np.array([px0, py0], dtype=np.float32))
                 patch = cv2.warpAffine(img, M, (patch_w, patch_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                patch_alpha = cv2.warpAffine(alpha_img.astype(np.float32), M, (patch_w, patch_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 
                 xs = np.arange(px0, px1 + 1, dtype=np.float32)
                 ys = np.arange(py0, py1 + 1, dtype=np.float32)
@@ -241,7 +260,7 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 
                 z_closest = z_buf_filtered[iv_y, iv_x]
                 occluded = z_val > z_closest + z_eps
-                m_bool = tri_mask & (~occluded)
+                m_bool = tri_mask & (~occluded) & (patch_alpha > 127.5)
 
                 if not np.any(m_bool):
                     continue
@@ -251,15 +270,15 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 
         proj_view("front", lambda nx, ny, nz, cx: max(0.0, -ny) ** 1.15 + (0.25 if ny <= 0.05 else 0.0), lambda x, y, z: ((x - bx0) / bw, (z - bz0) / bh), lambda x, y, z: y)
         proj_view("back", lambda nx, ny, nz, cx: max(0.0, ny) ** 1.15 + (0.25 if ny > 0.05 else 0.0), lambda x, y, z: ((bx1 - x) / bw, (z - bz0) / bh), lambda x, y, z: -y)
-        proj_view("left", lambda nx, ny, nz, cx: (max(0.0, -nx) ** 1.5 * 0.85) if cx < -arm_limit else 0.0, lambda x, y, z: ((by1 - y) / bd, (z - bz0) / bh), lambda x, y, z: x)
-        proj_view("right", lambda nx, ny, nz, cx: (max(0.0, nx) ** 1.5 * 0.85) if cx > arm_limit else 0.0, lambda x, y, z: ((y - by0) / bd, (z - bz0) / bh), lambda x, y, z: -x)
+        proj_view("left", lambda nx, ny, nz, cx: max(0.0, -nx) ** 1.5 * 0.85, lambda x, y, z: ((by1 - y) / bd, (z - bz0) / bh), lambda x, y, z: x)
+        proj_view("right", lambda nx, ny, nz, cx: max(0.0, nx) ** 1.5 * 0.85, lambda x, y, z: ((y - by0) / bd, (z - bz0) / bh), lambda x, y, z: -x)
 
         valid = wsum[:, :, 0] > 1e-4
         res_u8 = np.zeros((RES, RES, 3), dtype=np.uint8)
         res_u8[valid] = np.clip(atlas[valid] / wsum[valid], 0, 255).astype(np.uint8)
         if np.any(valid) and not np.all(valid):
             dist, (iy, ix) = distance_transform_edt(~valid, return_indices=True)
-            bleed = (~valid) & (dist <= 16.0)
+            bleed = (~valid) & (dist <= 64.0)
             res_u8[bleed] = res_u8[iy[bleed], ix[bleed]]
         Image.fromarray(res_u8, "RGB").save(tex_png)
 

@@ -141,15 +141,69 @@ if head_vg:
             else:
                 head_vg.add([v.index], 1.0, "REPLACE")
 
-arm_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Shoulder", "Arm", "Hand"))]
-torso_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Hips", "Spine", "UpLeg", "Leg"))]
+def dist_to_seg(p, a, b):
+    ab = b - a
+    l2 = ab.length_squared
+    if l2 < 1e-8:
+        return (p - a).length
+    t = max(0.0, min(1.0, (p - a).dot(ab) / l2))
+    proj = a + t * ab
+    return (p - proj).length
+
+arm_bone_objs = [b for b in arm.data.bones if any(k in b.name for k in ("Shoulder", "Arm", "Hand", "Finger"))]
+body_leg_bone_objs = [b for b in arm.data.bones if any(k in b.name for k in ("Hips", "Spine", "UpLeg", "Leg", "Foot", "Toe"))]
+
+arm_segs = [(b.head_local.copy(), b.tail_local.copy(), b.name) for b in arm_bone_objs]
+body_leg_segs = [(b.head_local.copy(), b.tail_local.copy(), b.name) for b in body_leg_bone_objs]
+
+arm_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Shoulder", "Arm", "Hand", "Finger"))]
+body_leg_vgs = [vg for vg in cm.vertex_groups if any(k in vg.name for k in ("Hips", "Spine", "UpLeg", "Leg", "Foot", "Toe"))]
+
 for v in cm.data.vertices:
     rz = v.co.z / max(H_lim, 1e-4)
-    if 0.35 <= rz <= 0.78:
-        if abs(v.co.x) < 0.130 * H_lim:
-            for vg in arm_vgs: vg.remove([v.index])
+    if rz < 0.785:
+        p = v.co
+        d_arm = min((dist_to_seg(p, a, b) for a, b, _ in arm_segs), default=1e9) if arm_segs else 1e9
+        d_body = min((dist_to_seg(p, a, b) for a, b, _ in body_leg_segs), default=1e9) if body_leg_segs else 1e9
+
+        if d_arm < d_body * 0.92:
+            for vg in body_leg_vgs:
+                try:
+                    vg.remove([v.index])
+                except RuntimeError:
+                    pass
+            has_w = False
+            for vg in arm_vgs:
+                try:
+                    if vg.weight(v.index) > 0.0:
+                        has_w = True
+                        break
+                except RuntimeError:
+                    pass
+            if not has_w and arm_segs:
+                best_bone = min(arm_segs, key=lambda sb: dist_to_seg(p, sb[0], sb[1]))[2]
+                target_vg = cm.vertex_groups.get(best_bone)
+                if target_vg:
+                    target_vg.add([v.index], 1.0, "REPLACE")
         else:
-            for vg in torso_vgs: vg.remove([v.index])
+            for vg in arm_vgs:
+                try:
+                    vg.remove([v.index])
+                except RuntimeError:
+                    pass
+            has_w = False
+            for vg in body_leg_vgs:
+                try:
+                    if vg.weight(v.index) > 0.0:
+                        has_w = True
+                        break
+                except RuntimeError:
+                    pass
+            if not has_w and body_leg_segs:
+                best_bone = min(body_leg_segs, key=lambda sb: dist_to_seg(p, sb[0], sb[1]))[2]
+                target_vg = cm.vertex_groups.get(best_bone)
+                if target_vg:
+                    target_vg.add([v.index], 1.0, "REPLACE")
 
 bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
 bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
