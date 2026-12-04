@@ -1,9 +1,1 @@
-{
-  "github.copilot.chat.codesearch.enabled": false,
-  "chat.implicitContext.enabled": {
-    "panel": "never"
-  },
-  "chat.agent.defaultMode": "agent",
-  "chat.agent.enabled": true,
-  "chat.permissions.default": "autopilot"
-}
+{"python.defaultInterpreterPath":"J:\\TacticsPVP_Art\\AI\\venv\\Scripts\\python.exe","python.analysis.extraPaths":["C:\\Program Files\\Blender Foundation\\Blender 5.2\\5.2\\scripts\\modules","J:\\TacticsPVP_Art\\AI\\venv\\Lib\\site-packages"]}

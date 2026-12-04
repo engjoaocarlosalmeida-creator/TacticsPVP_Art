@@ -2,7 +2,7 @@ import os, json, subprocess, tempfile, numpy as np, cv2
 from PIL import Image
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-REPAIR_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "repair_face.py")
+REPAIR_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "repair_face_V01.py")
 
 def repair_face_clean(glb_path, concept_sheet_path):
     tex_tmp = tempfile.mktemp(suffix=".png")

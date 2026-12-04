@@ -77,13 +77,16 @@ class TacticsPostProcessGLB:
         g2, r2 = TacticsMeshPartSegmenter().segment_parts(g1)
         g3, r3 = paint_from_2x_views(g2, out_dir)
         tex_png = os.path.splitext(g2).__getitem__(0) + "_albedo2x.png"
-        g4, r4 = TacticsBlenderAutoRig().run_autorig(g3, target_height_m, real_gender)
+        g4, r4 = TacticsBlenderAutoRig().run_autorig(g3, target_height_m, real_gender, char_name)
 
-        final_dir = r"J:\TacticsPVP_Art\Characters\03_WIP"
+        final_dir = r"J:\TacticsPVP_Art\Characters\04_Ready_Godot"
         os.makedirs(final_dir, exist_ok=True)
-        final_glb = os.path.join(final_dir, f"{char_name}_rigged.glb")
-        if os.path.exists(final_glb): os.remove(final_glb)
-        os.replace(g4, final_glb)
+        final_glb = os.path.join(final_dir, f"{char_name}_V01.glb")
+        
+        # O g4 já deve ser o arquivo final gerado pelo TacticsBlenderAutoRig
+        if os.path.exists(g4) and g4 != final_glb:
+            if os.path.exists(final_glb): os.remove(final_glb)
+            os.replace(g4, final_glb)
 
         preview_mesh = _glb_to_comfy_mesh(final_glb, tex_png)
         _free_vram_and_ram("Pos-Pipeline")

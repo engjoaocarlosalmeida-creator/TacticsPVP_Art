@@ -1,7 +1,7 @@
 import os, json, glob, subprocess, tempfile
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-AUTORIG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autorig.py")
+AUTORIG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autorig_V01.py")
 
 def _scan_painted_objs():
     patterns = [
@@ -28,6 +28,7 @@ class TacticsBlenderAutoRig:
                 "mesh_path": (_scan_painted_objs(),),
                 "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
                 "gender": (["F", "M"], {"default": "F"}),
+                "character_name": ("STRING", {"default": "Sparring_F"}),
             }
         }
     @classmethod
@@ -39,10 +40,17 @@ class TacticsBlenderAutoRig:
     FUNCTION = "run_autorig"
     CATEGORY = "Tactics-PvP/3D Pipeline"
 
-    def run_autorig(self, mesh_path, target_height_m=1.35, gender="F"):
+    def run_autorig(self, mesh_path, target_height_m=1.35, gender="F", character_name="Sparring_F"):
         if not os.path.exists(mesh_path):
             raise FileNotFoundError(f"Malha nao encontrada: {mesh_path}")
-        out_glb = os.path.splitext(mesh_path).__getitem__(0) + "_rigged.glb"
+        
+        # Padronizacao de Pastas 03_WIP e 04_Ready_Godot
+        wip_dir = os.path.join(r"J:\TacticsPVP_Art\Characters\03_WIP", character_name)
+        ready_dir = r"J:\TacticsPVP_Art\Characters\04_Ready_Godot"
+        os.makedirs(wip_dir, exist_ok=True)
+        os.makedirs(ready_dir, exist_ok=True)
+
+        out_glb = os.path.join(ready_dir, f"{character_name}_V01.glb")
         report_file = tempfile.mktemp(suffix=".json")
         cfg_file = tempfile.mktemp(suffix=".json")
         cfg = {"input_mesh": mesh_path, "output_glb": out_glb, "report_json": report_file, "target_height_m": float(target_height_m), "gender": str(gender)}

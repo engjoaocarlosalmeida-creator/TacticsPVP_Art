@@ -1,7 +1,7 @@
 import os, json, subprocess, tempfile
 
 BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
-SEG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "segment_parts.py")
+SEG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "segment_parts_V01.py")
 
 class TacticsMeshPartSegmenter:
     @classmethod

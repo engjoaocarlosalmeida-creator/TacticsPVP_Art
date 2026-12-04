@@ -96,11 +96,11 @@ async def api_export_final_3d(request):
     if not glb:
         return web.json_response({"ok": False, "message": "Nenhum GLB encontrado."})
     os.makedirs(DEST_MODELS, exist_ok=True)
-    dest = os.path.join(DEST_MODELS, f"{clean}.glb")
+    dest = os.path.join(DEST_MODELS, f"{clean}_V01.glb")
 
     arena_dir = os.path.join(WIP_DIR, clean)
     os.makedirs(arena_dir, exist_ok=True)
-    arena_dest = os.path.join(arena_dir, f"{clean}_arena.glb")
+    arena_dest = os.path.join(arena_dir, f"{clean}_arena_V01.glb")
     shutil.copy2(glb, arena_dest)
 
     py_slim = (
