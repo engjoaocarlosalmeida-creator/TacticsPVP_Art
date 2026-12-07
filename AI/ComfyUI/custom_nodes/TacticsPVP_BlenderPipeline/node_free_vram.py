@@ -14,7 +14,7 @@ class TacticsFreeVRAM:
     RETURN_TYPES = (ANY,)
     RETURN_NAMES = ("passthrough",)
     FUNCTION = "free_vram"
-    CATEGORY = "Tactics-PvP/Utils"
+    CATEGORY = "TacticsPVP/Utils"
 
     def free_vram(self, **kwargs):
         mm.unload_all_models()

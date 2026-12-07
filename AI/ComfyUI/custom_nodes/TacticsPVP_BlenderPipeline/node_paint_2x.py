@@ -40,7 +40,7 @@ class TacticsPaint2XViews:
     RETURN_TYPES = ("STRING", "MESH", "STRING")
     RETURN_NAMES = ("painted_obj_path", "preview_mesh", "paint_report")
     FUNCTION = "run_paint"
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
 
     def run_paint(self, clean_obj_path, views_2x_dir, concept_sheet_path="", clean_obj_override="", mv_images=None):
         mesh_in = (clean_obj_override.strip() if (clean_obj_override and clean_obj_override.strip()) else clean_obj_path) or ""

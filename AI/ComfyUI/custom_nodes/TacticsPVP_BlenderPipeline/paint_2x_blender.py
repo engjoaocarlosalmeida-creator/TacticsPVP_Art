@@ -1,4 +1,4 @@
-import io, os, json, zipfile, subprocess, tempfile, shutil, numpy as np, cv2
+import io, os, json, zipfile, subprocess, tempfile, shutil, colorsys, numpy as np, cv2
 from PIL import Image
 from scipy.ndimage import distance_transform_edt
 from scipy.spatial import KDTree
@@ -64,12 +64,13 @@ def _map_segformer_to_material_groups(sem_map):
 def _parse_obj_tri_material_groups(obj_path, tri_count):
 	current = -1
 	groups = []
-	names = {
-		"01_MAT_Skin": 0,
-		"02_MAT_Hair": 1,
-		"03_MAT_Upper": 2,
-		"04_MAT_Lower_Boots": 3,
-	}
+	ordered_materials = []
+	with open(obj_path, "r", encoding="utf-8", errors="replace") as f:
+		for line in f:
+			parts = line.strip().split()
+			if len(parts) > 1 and parts[0] == "usemtl" and parts[1] not in ordered_materials:
+				ordered_materials.append(parts[1])
+	mat_name_to_id = {name: idx for idx, name in enumerate(ordered_materials)}
 	with open(obj_path, "r", encoding="utf-8", errors="replace") as f:
 		for line in f:
 			parts = line.strip().split()
@@ -77,11 +78,11 @@ def _parse_obj_tri_material_groups(obj_path, tri_count):
 				continue
 			if parts[0] == "usemtl":
 				name = parts[1].strip() if len(parts) > 1 else ""
-				current = names.get(name, -1)
+				current = mat_name_to_id.get(name, -1)
 			elif parts[0] == "f" and len(parts) >= 4:
 				fan_count = len(parts) - 3
 				groups.extend([current] * fan_count)
-	return (groups + [-1] * tri_count)[:tri_count]
+	return (groups + [-1] * tri_count)[:tri_count], ordered_materials
 
 def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
 	"""
@@ -178,14 +179,33 @@ def slice_and_upscale_views(concept_sheet_path_or_dir, output_dir=None):
 	return out_dir
 
 
-def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
+def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet, character_name=None):
+	print("[3.1] Preparing 2X views...", flush=True)
+	if character_name is None:
+		character_name = os.path.basename(os.path.dirname(os.path.abspath(mesh_path))).strip()
+	if not isinstance(character_name, str):
+		raise ValueError("character_name must be a non-empty character folder name")
+	character_name = character_name.strip()
+	if not character_name or os.path.basename(character_name) != character_name:
+		raise ValueError("character_name must be a non-empty character folder name")
+	character_dir = os.path.join(r"J:\TacticsPVP_Art\Characters\03_WIP", character_name)
+	active_mesh = os.path.join(character_dir, os.path.basename(mesh_path))
+	if not os.path.isfile(active_mesh):
+		raise FileNotFoundError(f"Character mesh not found: {active_mesh}")
+	mesh_path = active_mesh
 	audit_dir = r"J:\TacticsPVP_Art\AI\ComfyUI\output\_audit_paint"
 	shutil.rmtree(audit_dir, ignore_errors=True)
 	os.makedirs(audit_dir, exist_ok=True)
 	views_2x_dir = slice_and_upscale_views(views_2x_dir_or_sheet, output_dir=audit_dir)
 	if not views_2x_dir or not os.path.isdir(views_2x_dir):
 		raise FileNotFoundError(f"Invalid 2X views directory: {views_2x_dir_or_sheet}")
-	for index, k in enumerate(("front", "back"), start=1):
+	available_views = ["front", "back"]
+	side_src_check_2x = os.path.join(views_2x_dir, "input_side_2x.png")
+	side_src_check_nobg = os.path.join(views_2x_dir, "input_side_nobg.png")
+	if os.path.exists(side_src_check_2x) or os.path.exists(side_src_check_nobg):
+		available_views = ["front", "side", "back"]
+
+	for index, k in enumerate(available_views, start=1):
 		src = os.path.join(views_2x_dir, f"input_{k}_2x.png")
 		if not os.path.exists(src):
 			src = os.path.join(views_2x_dir, f"input_{k}_nobg.png")
@@ -197,11 +217,16 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 	out_obj = stem + "_painted2x.obj"
 	out_mtl = stem + "_painted2x.mtl"
 	out_zip = stem + "_mesh_pack.zip"
-	uv_obj = tempfile.mktemp(suffix=".obj")
-	uv_dump = tempfile.mktemp(suffix=".json")
-	cfg_file = tempfile.mktemp(suffix=".json")
+	uv_obj_fd, uv_obj = tempfile.mkstemp(suffix=".obj")
+	os.close(uv_obj_fd)
+	uv_dump_fd, uv_dump = tempfile.mkstemp(suffix=".json")
+	os.close(uv_dump_fd)
+	cfg_file_fd, cfg_file = tempfile.mkstemp(suffix=".json")
+	os.close(cfg_file_fd)
 	try:
-		json.dump({"input_mesh": mesh_path, "uv_obj": uv_obj, "dump_json": uv_dump, "apply_texture": False}, open(cfg_file, "w", encoding="utf-8"))
+		ao_bake_path = os.path.splitext(active_mesh)[0] + "_ao_bake.png"
+		json.dump({"input_mesh": active_mesh, "uv_obj": uv_obj, "dump_json": uv_dump, "apply_texture": False, "ao_bake_path": ao_bake_path}, open(cfg_file, "w", encoding="utf-8"))
+		print("[3.2] Running Blender UV & triangle extraction...", flush=True)
 		r1 = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", PAINT_SCRIPT, "--", cfg_file], capture_output=True, text=True, creationflags=0x08000000)
 		if r1.returncode != 0 or not os.path.exists(uv_dump):
 			raise RuntimeError(f"Falha UV dump:\n{r1.stderr}\n{r1.stdout}")
@@ -218,13 +243,20 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 		bh = max(bz1 - bz0, 1e-4)
 
 		views = {}
-		for k in ("front", "back"):
+		for k in available_views:
 			vp = os.path.join(views_2x_dir, f"input_{k}_2x.png")
 			if not os.path.exists(vp):
 				vp = os.path.join(views_2x_dir, f"input_{k}_nobg.png")
 			views.__setitem__(k, _load_2x_view(vp))
 		sem_maps = {}
-		for k, audit_name in (("front", "stage2_01_front_parsing.png"), ("back", "stage2_02_back_parsing.png")):
+		print("[3.3] Running SegFormer semantic parsing...", flush=True)
+		audit_names_map = {
+			"front": "stage2_01_front_parsing.png",
+			"side": "stage2_02_side_parsing.png",
+			"back": "stage2_03_back_parsing.png" if "side" in available_views else "stage2_02_back_parsing.png"
+		}
+		for index, k in enumerate(available_views, start=1):
+			audit_name = f"stage2_{index:02d}_{k}_parsing.png"
 			img_rgb, alpha_u8, _ = views[k]
 			raw_sem_map = _run_segformer_parsing(img_rgb, alpha_u8, os.path.join(audit_dir, audit_name))
 			sem_maps[k] = _map_segformer_to_material_groups(raw_sem_map)
@@ -240,7 +272,11 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 		max_extent = max(bw, bd, bh)
 		z_eps = 0.008 * max_extent
 		tris = data["tris"]
-		tri_mat_group = _parse_obj_tri_material_groups(stage3_obj, len(tris))
+		tri_mat_group, ordered_materials = _parse_obj_tri_material_groups(stage3_obj, len(tris))
+		hair_material_ids = {
+			idx for idx, name in enumerate(ordered_materials)
+			if "hair" in name.casefold()
+		}
 
 		def proj_view(vkey, weight_fn, coord_fn, depth_fn, block_hair_on_body=True):
 			img, alpha_img, (x0, x1, y0, y1) = views.__getitem__(vkey)
@@ -310,16 +346,21 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 				z_buf_filtered = z_buf
 
 			# 3. Project triangles with occlusion test
+			hand_material_ids = {
+				idx for idx, name in enumerate(ordered_materials)
+				if "hand" in name.casefold() or "arm" in name.casefold()
+			}
 			for ti, t in enumerate(data["tris"]):
 				nx, ny, nz = t["n"]
 				v0, v1, v2 = t["vs"]
 				cx = (v0[0] + v1[0] + v2[0]) / 3.0
-				cy = (v0[1] + v1[1] + v2[1]) / 3.0
 				cz = (v0[2] + v1[2] + v2[2]) / 3.0
 				w = float(weight_fn(nx, ny, nz, cx, cz))
-				if w <= 0.02:
+				if w <= 0.12:
 					continue
 				mat_grp = tri_mat_group[ti] if ti < len(tri_mat_group) else -1
+				if vkey == "side" and mat_grp in hand_material_ids:
+					continue
 
 				u0, u1, u2 = t["us"]
 				p0 = np.array([u0[0] * (RES - 1), (1.0 - u0[1]) * (RES - 1)], dtype=np.float32)
@@ -341,7 +382,7 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 				patch_alpha = cv2.warpAffine(alpha_img.astype(np.float32), M, (patch_w, patch_h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 				patch_sem = cv2.warpAffine(sem_map_img, M, (patch_w, patch_h), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0)
 				patch_is_hair = None
-				if use_back_hair_guard and mat_grp in (0, 2, 3):
+				if use_back_hair_guard and mat_grp >= 0 and mat_grp not in hair_material_ids:
 					patch_is_hair = cv2.warpAffine(body_hair_mask_img.astype(np.uint8), M, (patch_w, patch_h), flags=cv2.INTER_NEAREST, borderMode=cv2.BORDER_CONSTANT, borderValue=0) > 0
 
 				xs = np.arange(px0, px1 + 1, dtype=np.float32)
@@ -372,9 +413,9 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 				z_closest = z_buf_filtered[iv_y, iv_x]
 				occluded = z_val > z_closest + z_eps
 				m_bool = tri_mask & (~occluded) & (patch_alpha > 127.5)
-				if mat_grp == 1:
+				if mat_grp in hair_material_ids:
 					m_bool &= patch_sem == 1
-				elif mat_grp in (0, 2, 3):
+				elif mat_grp >= 0:
 					m_bool &= patch_sem != 1
 					if use_back_hair_guard and patch_is_hair is not None:
 						m_bool &= ~patch_is_hair
@@ -397,14 +438,30 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 				atlas[py0:py1 + 1, px0:px1 + 1][m_bool] += patch[m_bool].astype(np.float32) * w
 				wsum[py0:py1 + 1, px0:px1 + 1][m_bool] += w
 
-		proj_view("front", lambda nx, ny, nz, cx, cz: max(0.0, -ny) ** 1.25, lambda x, y, z: ((x - bx0) / bw, (bz1 - z) / bh), lambda x, y, z: y, block_hair_on_body=False)
-		proj_view("back", lambda nx, ny, nz, cx, cz: max(0.0, ny) ** 1.25, lambda x, y, z: ((bx1 - x) / bw, (bz1 - z) / bh), lambda x, y, z: -y, block_hair_on_body=True)
+		print(f"[3.4] Projecting {', '.join(available_views)} 2X views onto {len(tris)} triangles...", flush=True)
+		proj_view("front", lambda *v: max(0.0, -v[1]) ** 1.25, lambda *v: ((v[0] - bx0) / bw, (bz1 - v[2]) / bh), lambda *v: v[1], block_hair_on_body=False)
+		if "side" in available_views:
+			mid_y = 0.5 * (by0 + by1)
+			waist_z_3d = 0.5 * (bz0 + bz1)
+			def side_coord_fn(x, y, z):
+				cx_sil = 0.5
+				uniform_scale = 1.0 / max(bw, bd, bh)
+				px = cx_sil - (y - mid_y) * uniform_scale * bh
+				if z >= waist_z_3d:
+					py = 0.5 + (bz1 - z) / bh * 0.5
+				else:
+					py = 1.0 + (waist_z_3d - z) / bh * 0.5
+				return (px, py)
+			proj_view("side", lambda *v: abs(v[0]) ** 2, lambda *v: ((v[1] - by0) / bd, (bz1 - v[2]) / bh), lambda *v: (bx1 - v[0]) if v[0] >= 0.0 else (v[0] - bx0), block_hair_on_body=False)
+		proj_view("back", lambda *v: max(0.0, v[1]) ** 1.25, lambda *v: ((bx1 - v[0]) / bw, (bz1 - v[2]) / bh), lambda *v: -v[1], block_hair_on_body=True)
 		valid = wsum[:, :, 0] > 1e-4
 		res_u8 = np.zeros((RES, RES, 3), dtype=np.uint8)
 		res_u8[valid] = np.clip(atlas[valid] / wsum[valid], 0, 255).astype(np.uint8)
 		atlas_xyz[valid] /= wsum[valid]
-		Image.fromarray(res_u8, "RGB").save(os.path.join(audit_dir, "stage3_02_front_back_raw.png"))
+		raw_name = "stage3_02_" + "_".join(available_views) + "_raw.png"
+		Image.fromarray(res_u8, "RGB").save(os.path.join(audit_dir, raw_name))
 
+		print("[3.5] Closing 3D UV seams, applying AO bake & generating ID map...", flush=True)
 		tris = data["tris"]
 		def uv_texel(uv):
 			return (int(round(float(uv[0]) * (RES - 1))), int(round((1.0 - float(uv[1])) * (RES - 1))))
@@ -513,7 +570,6 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 				paint_xyz = surface_xyz[ry0:ry1, rx0:rx1][painted]
 				paint_rgb = res_u8[ry0:ry1, rx0:rx1][painted].astype(np.float32)
 				island_mat = island_mat_grp.get(iid, -1)
-				paint_mat = atlas_mat_grp[ry0:ry1, rx0:rx1][painted]
 				same_mat = painted & (atlas_mat_grp[ry0:ry1, rx0:rx1] == island_mat)
 				if island_mat >= 0 and np.any(same_mat):
 					paint_xyz = surface_xyz[ry0:ry1, rx0:rx1][same_mat]
@@ -535,7 +591,6 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 		Image.fromarray(res_u8, "RGB").save(os.path.join(audit_dir, "stage4_01_3d_seam_closed.png"))
 		global_painted_xyz = atlas_xyz[valid]
 		global_painted_rgb = res_u8[valid].astype(np.float32)
-		global_painted_sem = atlas_sem[valid]
 		for iid in empty_islands:
 			island_triangles = np.asarray(triangle_islands) == iid
 			island_center = np.mean(triangle_centroids[island_triangles], axis=0)
@@ -572,20 +627,31 @@ def paint_from_2x_views(mesh_path, views_2x_dir_or_sheet):
 			roi_out = bilateral_result[ry0:ry1, rx0:rx1]
 			roi_out[roi_mask] = roi_filtered[roi_mask]
 		res_u8 = bilateral_result
+		if os.path.exists(ao_bake_path):
+			ao_img = Image.open(ao_bake_path).convert("L")
+			if ao_img.size != (RES, RES):
+				ao_img = ao_img.resize((RES, RES), Image.Resampling.LANCZOS)
+			ao_gray = np.asarray(ao_img, dtype=np.float32) / 255.0
+			res_u8 = np.clip(
+				res_u8.astype(np.float32) * (0.78 + 0.22 * ao_gray[:, :, None]),
+				0,
+				255,
+			).astype(np.uint8)
 		Image.fromarray(res_u8, "RGB").save(tex_png)
 		Image.fromarray(res_u8, "RGB").save(os.path.join(audit_dir, "stage4_02_atlas_final.png"))
 		idmap = np.zeros((RES, RES, 3), dtype=np.uint8)
-		id_colors = np.asarray([
-			[220, 170, 130],
-			[90, 55, 35],
-			[55, 120, 220],
-			[45, 45, 45],
-		], dtype=np.uint8)
-		for mat_grp in range(4):
-			idmap[atlas_mat_grp == mat_grp] = id_colors[mat_grp]
+		active_material_ids = np.unique(atlas_mat_grp[atlas_mat_grp >= 0])
+		for color_index, mat_grp in enumerate(active_material_ids):
+			hue = color_index / max(len(active_material_ids), 1)
+			rgb = colorsys.hsv_to_rgb(hue, 0.85, 1.0)
+			idmap[atlas_mat_grp == mat_grp] = np.asarray(
+				[round(channel * 255) for channel in rgb],
+				dtype=np.uint8,
+			)
 		idmap_png = os.path.splitext(tex_png)[0].replace("_albedo2k", "") + "_idmap2k.png"
 		Image.fromarray(idmap, "RGB").save(idmap_png)
 
+		print("[3.6] Exporting painted2x.obj & mesh_pack.zip...", flush=True)
 		json.dump({"input_mesh": uv_obj, "tex_png": tex_png, "output_obj": out_obj, "apply_texture": True}, open(cfg_file, "w", encoding="utf-8"))
 		r2 = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", PAINT_SCRIPT, "--", cfg_file], capture_output=True, text=True, creationflags=0x08000000)
 		if r2.returncode != 0 or not os.path.exists(out_obj):
@@ -716,7 +782,7 @@ def paint_from_mv_batch(mesh_path, mv_images_batch):
 				z_buf = np.where(finite, minimum_filter(filled, size=3), np.inf)
 
 			for tri in tris:
-				nx, ny, nz = tri["n"]
+				nx, ny = tri["n"][:2]
 				ndot = -(nx * fwd[0] + ny * fwd[1])
 				if ndot <= 0.15:
 					continue

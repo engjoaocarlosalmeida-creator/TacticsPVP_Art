@@ -16,7 +16,7 @@ class TacticsFaceTextureRepair:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("repaired_glb_path", "repair_report")
     FUNCTION = "repair_face"
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
 
     def repair_face(self, glb_path, concept_sheet_path, head_start_ratio, front_normal_min):
         if not os.path.exists(glb_path):

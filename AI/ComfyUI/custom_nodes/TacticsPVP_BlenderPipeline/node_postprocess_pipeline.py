@@ -58,7 +58,7 @@ class TacticsPostProcessGLB:
     RETURN_TYPES = ("MESH", "STRING", "STRING")
     RETURN_NAMES = ("refined_mesh", "final_rigged_glb", "pipeline_report")
     FUNCTION = "run_full_pipeline"
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
 
     def run_full_pipeline(self, mesh_untextured, concept_sheet_path, character_name, gender, target_height_m):
         out_dir = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d"

@@ -15,7 +15,7 @@ class TacticsMeshPartSegmenter:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("segmented_glb_path", "segment_report")
     FUNCTION = "segment_parts"
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
 
     def segment_parts(self, glb_path):
         if not os.path.exists(glb_path):

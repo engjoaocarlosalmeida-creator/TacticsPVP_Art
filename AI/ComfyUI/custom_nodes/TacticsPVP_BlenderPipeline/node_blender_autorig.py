@@ -38,7 +38,7 @@ class TacticsBlenderAutoRig:
     RETURN_TYPES = ("STRING", "STRING")
     RETURN_NAMES = ("rigged_glb_path", "rig_report")
     FUNCTION = "run_autorig"
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
 
     def run_autorig(self, mesh_path, target_height_m=1.35, gender="F", character_name="Sparring_F"):
         if not os.path.exists(mesh_path):

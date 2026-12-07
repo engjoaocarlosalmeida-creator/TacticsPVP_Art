@@ -190,7 +190,7 @@ class TacticsInspectAndExport3D:
     RETURN_NAMES = ("malha",)
     FUNCTION = "done"
     OUTPUT_NODE = True
-    CATEGORY = "Tactics-PvP/3D Pipeline"
+    CATEGORY = "TacticsPVP/3D Pipeline"
     def done(self, modo_apenas_preview, arquivo_existente, animacao_preview, nome_arquivo, final_rigged_glb="", pipeline_report="", glb_path="", **kwargs):
         glb = _resolve_glb(arquivo_existente, final_rigged_glb or glb_path, modo_apenas_preview)
         m = trimesh.load(glb) if (glb and os.path.exists(glb)) else trimesh.creation.box()

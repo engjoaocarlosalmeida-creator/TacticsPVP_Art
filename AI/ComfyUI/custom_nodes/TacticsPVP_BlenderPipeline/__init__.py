@@ -5,6 +5,7 @@ from .node_paint_2x import TacticsPaint2XViews
 from .node_blender_autorig import TacticsBlenderAutoRig
 from .node_postprocess_pipeline import TacticsPostProcessGLB
 from .node_inspect_export_3d import TacticsInspectAndExport3D
+from .node_mesh_material_baker import TacticsMeshMaterialBaker
 
 NODE_CLASS_MAPPINGS = {
     **M2D,
@@ -14,6 +15,7 @@ NODE_CLASS_MAPPINGS = {
     "TacticsBlenderAutoRig": TacticsBlenderAutoRig,
     "TacticsPostProcessGLB": TacticsPostProcessGLB,
     "TacticsInspectAndExport3D": TacticsInspectAndExport3D,
+    "TacticsMeshMaterialBaker": TacticsMeshMaterialBaker,
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
@@ -25,6 +27,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "TacticsBlenderAutoRig": "Blender: Auto-Rigging & 14 Animacoes (.glb)",
     "TacticsPostProcessGLB": "Blender: Pipeline Completo 3D -> GLB",
     "TacticsInspectAndExport3D": "Visualizador 3D & Exportar Godot (.glb)",
+    "TacticsMeshMaterialBaker": "Tactics: Native Material Baker (360 -> OBJ)",
 }
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS", "WEB_DIRECTORY"]

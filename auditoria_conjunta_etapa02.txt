@@ -1,0 +1,1049 @@
+
+
+================ J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_blender_autofix.py ================
+import os, json, subprocess, tempfile, re
+from typing import Any, cast
+import numpy as np
+from PIL import Image
+
+ART_ROOT = r"J:\TacticsPVP_Art"
+MODELS_DIR = os.path.join(ART_ROOT, "AI", "ComfyUI", "models")
+WIP_ROOT = os.path.join(ART_ROOT, "Characters", "03_WIP")
+AUDIT_DIR = os.path.join(ART_ROOT, "AI", "ComfyUI", "output", "_audit_autofix")
+BLENDER_EXE = r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+AUTOFIX_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "blender_scripts", "autofix_V01.py")
+
+class TacticsBlenderAutoFix:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "mesh_path": ("STRING", {"default": os.path.join(WIP_ROOT, "Lutador_F", "Lutador_F_raw.obj")}),
+                "merge_distance": ("FLOAT", {"default": 0.001, "min": 0.0001, "max": 0.02, "step": 0.0005}),
+                "smooth_iterations": ("INT", {"default": 3, "min": 0, "max": 20}),
+                "target_height_m": ("FLOAT", {"default": 1.35, "min": 0.5, "max": 3.0, "step": 0.05}),
+                "gender": (["F", "M"], {"default": "F"}),
+                "character_name": ("STRING", {"default": ""}),
+            },
+            "optional": {
+                "raw_obj_override": ("STRING", {"default": "", "forceInput": True})
+            }
+        }
+
+    RETURN_TYPES = ("STRING", "STRING")
+    RETURN_NAMES = ("clean_obj_path", "mesh_report")
+    FUNCTION = "run_autofix"
+    CATEGORY = "Tactics-PvP/3D Pipeline"
+
+    def run_autofix(self, mesh_path, merge_distance=0.001, smooth_iterations=3, target_height_m=1.35, gender="F", character_name="", raw_obj_override=""):
+        c_name = (character_name or "").strip()
+        if not c_name:
+            raise ValueError("[ERRO DE CONFIGURACAO - TacticsBlenderAutoFix] Campo 'character_name' vazio. Acao: Preencha o nome do personagem (ex: Lutador_F) no no AutoFix para salvar em Characters\\03_WIP\\<character_name>\\.")
+        active_mesh = (raw_obj_override or "").strip() or (mesh_path or "").strip()
+        if not active_mesh or not os.path.exists(active_mesh):
+            raise FileNotFoundError(f"[ERRO DE ARQUIVO - TacticsBlenderAutoFix] Malha bruta nao encontrada: {active_mesh}. Acao: Gere {c_name}_raw.obj no no Hunyuan3DShapeGeneration ou informe o caminho valido em 'mesh_path'.")
+        wip_dir = os.path.join(WIP_ROOT, c_name)
+        os.makedirs(wip_dir, exist_ok=True)
+        audit_dir = AUDIT_DIR
+        if os.path.exists(audit_dir):
+            import shutil
+            shutil.rmtree(audit_dir)
+        os.makedirs(audit_dir, exist_ok=True)
+        out_obj = os.path.join(wip_dir, f"{c_name}_autofix.obj")
+        report_file = tempfile.mktemp(suffix=".json")
+        cfg_file = tempfile.mktemp(suffix=".json")
+        cfg = {
+            "input_mesh": active_mesh, "output_obj": out_obj, "report_json": report_file,
+            "merge_distance": float(merge_distance), "smooth_iterations": int(smooth_iterations),
+            "target_height_m": float(target_height_m), "gender": str(gender),
+            "audit_dir": audit_dir,
+        }
+        concept_path = os.path.join(wip_dir, f"Concept_Full_{c_name}.png")
+        if os.path.exists(concept_path):
+            image = Image.open(concept_path).convert("RGB")
+            width, height = image.size
+            front_cut = self._remove_background(image.crop((0, 0, max(1, width // 3), height)))
+            back_cut = self._remove_background(image.crop((max(0, width - width // 3), 0, width, height)))
+            Image.fromarray(front_cut, "RGBA").save(os.path.join(audit_dir, "stage1_01_front_cutout.png"))
+            Image.fromarray(back_cut, "RGBA").save(os.path.join(audit_dir, "stage1_02_back_cutout.png"))
+            prompt_nouns = self._extract_visual_nouns(active_mesh)
+            front_seg, back_seg, seg_labels, seg_colors = self._build_micro_masks(
+                front_cut, back_cut, prompt_nouns, audit_dir
+            )
+            np.save(os.path.join(audit_dir, "front_seg.npy"), front_seg)
+            np.save(os.path.join(audit_dir, "back_seg.npy"), back_seg)
+            np.save(os.path.join(audit_dir, "front_alpha.npy"), front_cut[:, :, 3])
+            np.save(os.path.join(audit_dir, "back_alpha.npy"), back_cut[:, :, 3])
+            cfg["front_seg"] = os.path.join(audit_dir, "front_seg.npy")
+            cfg["back_seg"] = os.path.join(audit_dir, "back_seg.npy")
+            cfg["front_alpha"] = os.path.join(audit_dir, "front_alpha.npy")
+            cfg["back_alpha"] = os.path.join(audit_dir, "back_alpha.npy")
+            cfg["seg_labels"] = seg_labels
+            cfg["seg_colors"] = seg_colors
+        with open(cfg_file, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, indent=2)
+        try:
+            proc = subprocess.Popen(
+                [BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", AUTOFIX_SCRIPT, "--", cfg_file],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                creationflags=0x08000000,
+            )
+            output_lines = []
+            if proc.stdout is not None:
+                for line in proc.stdout:
+                    line_text = line.rstrip()
+                    print(line_text, flush=True)
+                    output_lines.append(line_text)
+            returncode = proc.wait()
+            if returncode != 0 or not os.path.exists(out_obj):
+                raise RuntimeError(f"Erro no AutoFix Blender:\n" + "\n".join(output_lines))
+            rep = json.load(open(report_file, "r", encoding="utf-8")) if os.path.exists(report_file) else {}
+            report_txt = f"Faces: {rep.get('faces_before')} -> {rep.get('faces_after')} | Dim: {rep.get('w',0):.2f}x{rep.get('d',0):.2f}x{rep.get('h',0):.3f}m"
+            mat_counts = rep.get("material_face_counts", {})
+            if mat_counts:
+                report_txt += " | Materiais: " + ", ".join(f"{name}={count}" for name, count in mat_counts.items())
+            return (out_obj, report_txt)
+        finally:
+            for tmp in (cfg_file, report_file):
+                if os.path.exists(tmp):
+                    os.remove(tmp)
+
+    def _extract_visual_nouns(self, mesh_path):
+        character_dir = os.path.dirname(os.path.abspath(mesh_path))
+        text_parts = []
+        found_source = False
+        for filename in ("prompt_3d.txt", "manifest.json"):
+            path = os.path.join(character_dir, filename)
+            if not os.path.exists(path):
+                continue
+            found_source = True
+            if filename.endswith(".json"):
+                with open(path, "r", encoding="utf-8") as source_file:
+                    data = json.load(source_file)
+                text_parts.append(json.dumps(data, ensure_ascii=False))
+            else:
+                with open(path, "r", encoding="utf-8") as source_file:
+                    text_parts.append(source_file.read())
+        if not found_source:
+            raise FileNotFoundError(
+                f"Stage 01 exports are missing from {character_dir}. Export the Stage 01 package "
+                "with aprovar_exportacao=True in node '18. Exportar Pacote 2D->3D' so Stage 02 "
+                "uses the same character description."
+            )
+        text = " ".join(text_parts).lower()
+        text = re.split(r"eroticism and sensuality|clean quad topology", text, maxsplit=1)[0]
+        leading_descriptors = {
+            "a", "an", "the", "vibrant", "neat", "short", "long", "thick", "wavy",
+            "warm", "fair", "thin-line", "sly", "rustic", "coarse-woven", "deep",
+            "plunging", "open", "mid-forearm", "folded", "skintight", "matte",
+            "pitch-black", "heavy", "symmetrical", "clean", "empty", "wide", "dark",
+            "brown", "medieval", "centered", "chunky", "fingerless", "knee-high",
+            "soft", "high-heeled", "buckled",
+        }
+        excluded_tokens = {
+            "character", "model", "brawler", "skin", "eyes", "half-smirk", "smirk",
+            "neck", "collarbone", "head", "spine", "profile", "hips", "contour",
+            "neckline", "gap", "seams", "sides", "ears", "forehead", "background", "bust",
+            "anime", "game", "sheet", "render", "orthographic", "view", "views",
+            "style", "fantasy", "studio", "quality",
+        }
+        nouns = []
+        for phrase in re.split(
+            r",|\b(?:with|and|without|leaving|revealing|tucked|hanging|arching|separated|covering)\b",
+            text,
+        ):
+            words = re.findall(r"[a-z][a-z-]*", phrase)
+            while words and words[0] in leading_descriptors:
+                words.pop(0)
+            words = [word for word in words if word not in excluded_tokens]
+            candidate = " ".join(words).strip()
+            if candidate and candidate not in nouns:
+                nouns.append(candidate)
+        print(f"[2.5B] Extracted visual nouns from Stage 01: {nouns}", flush=True)
+        return nouns
+
+    def _build_micro_masks(self, front_cut, back_cut, nouns, audit_dir):
+        import gc
+        import colorsys
+        import cv2
+        import torch
+
+        gdino_dir = os.path.join(MODELS_DIR, "grounding_dino", "grounding-dino-tiny")
+        sam_ckpt = os.path.join(MODELS_DIR, "sam2", "sam2.1_hiera_small.pt")
+        h, w = front_cut.shape[:2]
+        front_seg = np.zeros((h, w), dtype=np.uint16)
+        front_alpha = front_cut[:, :, 3]
+        front_seg[front_alpha > 128] = 1
+        bh, bw = back_cut.shape[:2]
+        back_seg = np.zeros((bh, bw), dtype=np.uint16)
+        back_alpha = back_cut[:, :, 3]
+        back_seg[back_alpha > 128] = 1
+        seg_labels = {1: "01_MAT_Skin"}
+        next_id = 2
+
+        missing = []
+        if not os.path.isdir(gdino_dir):
+            missing.append(f"GroundingDINO model directory not found: {gdino_dir}")
+        if not os.path.exists(sam_ckpt):
+            missing.append(f"SAM 2.1 checkpoint not found: {sam_ckpt}")
+        if not nouns:
+            missing.append("Stage 01 visual nouns are empty")
+        if missing:
+            print(f"[2.5B] Micro-mask warning: {'; '.join(missing)}", flush=True)
+
+        model: Any = None
+        predictor: Any = None
+        try:
+            from transformers import AutoProcessor, AutoModelForZeroShotObjectDetection
+
+            if missing:
+                raise FileNotFoundError("; ".join(missing))
+
+            device = "cuda" if torch.cuda.is_available() else "cpu"
+            processor = AutoProcessor.from_pretrained(gdino_dir, local_files_only=True)
+            model = AutoModelForZeroShotObjectDetection.from_pretrained(
+                gdino_dir,
+                local_files_only=True,
+            ).to(device).eval()
+            from sam2.build_sam import build_sam2
+            from sam2.sam2_image_predictor import SAM2ImagePredictor
+
+            sam = build_sam2("configs/sam2.1/sam2.1_hiera_s.yaml", sam_ckpt, device=device)
+            predictor = SAM2ImagePredictor(sam)
+
+            if predictor is not None:
+                text = ". ".join(nouns) + "."
+
+                def grounded_view(rgba, seg_mask):
+                    nonlocal next_id
+                    rgb = rgba[:, :, :3]
+                    pil_image = Image.fromarray(rgb, "RGB")
+                    inputs = processor(images=pil_image, text=text, return_tensors="pt").to(device)
+                    with torch.inference_mode():
+                        outputs = model(**inputs)
+                    results = processor.post_process_grounded_object_detection(
+                        outputs,
+                        inputs.input_ids,
+                        threshold=0.26,
+                        text_threshold=0.24,
+                        target_sizes=[pil_image.size[::-1]],
+                    )
+                    detections = results[0]
+                    boxes = detections.get("boxes", [])
+                    labels = detections.get("text_labels", detections.get("labels", []))
+                    if hasattr(boxes, "tolist"):
+                        boxes = boxes.tolist()
+                    active_predictor = predictor
+                    if active_predictor is None:
+                        return seg_mask
+                    active_predictor.set_image(np.asarray(pil_image.convert("RGB")))
+                    total_area = float(seg_mask.shape[0] * seg_mask.shape[1])
+                    detected_masks = []
+                    for box, label in zip(boxes, labels):
+                        x1, y1, x2, y2 = [float(v) for v in box]
+                        box_area = max(0.0, (x2 - x1) * (y2 - y1))
+                        if box_area > total_area * 0.55:
+                            continue
+                        normalized = str(label).strip().lower()
+                        if not normalized:
+                            continue
+                        box_array = np.array([[x1, y1, x2, y2]], dtype=np.float32)
+                        masks, _, _ = active_predictor.predict(
+                            box=box_array,
+                            multimask_output=False,
+                        )
+                        mask = np.asarray(masks[0] if getattr(masks, "ndim", 0) == 3 else masks, dtype=bool)
+                        if mask.shape != seg_mask.shape:
+                            mask = cv2.resize(mask.astype(np.uint8), (seg_mask.shape[1], seg_mask.shape[0]), interpolation=cv2.INTER_NEAREST).astype(bool)
+                        mask &= rgba[:, :, 3] > 128
+                        if not np.any(mask):
+                            continue
+                        noun_token = re.sub(r"[^a-z0-9]+", "_", normalized).strip("_").title()
+                        slot_label = f"02_MAT_{noun_token}"
+                        detected_masks.append((int(np.count_nonzero(mask)), mask, slot_label))
+                    for _, mask, slot_label in sorted(detected_masks, key=lambda item: item[0], reverse=True):
+                        existing_id = next((key for key, value in seg_labels.items() if value == slot_label), 0)
+                        if existing_id == 0:
+                            existing_id = next_id
+                            seg_labels[existing_id] = slot_label
+                            next_id += 1
+                        seg_mask[mask] = existing_id
+                    return seg_mask
+
+                front_seg = grounded_view(front_cut, front_seg)
+                back_seg = grounded_view(back_cut, back_seg)
+        except Exception as err:
+            print(f"[2.5B] GroundingDINO/SAM 2.1 warning; retaining silhouette skin labels: {err}", flush=True)
+        finally:
+            del model, predictor
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
+
+        active_ids = sorted(set(np.unique(front_seg).tolist()) | set(np.unique(back_seg).tolist()))
+        seg_colors = {"01_MAT_Skin": [0.88, 0.68, 0.56, 1.0]}
+        piece_ids = [seg_id for seg_id in active_ids if seg_id != 1]
+        for color_index, seg_id in enumerate(piece_ids):
+            hue = color_index / max(len(piece_ids), 1)
+            rgb = colorsys.hsv_to_rgb(hue, 0.78, 0.88)
+            if int(seg_id) == 0:
+                continue
+            seg_colors[seg_labels[int(seg_id)]] = [float(channel) for channel in rgb] + [1.0]
+        print(f"[2.5B] Unified segmentation labels: {seg_labels}", flush=True)
+
+        def colorize_segmentation(seg_mask):
+            visual = np.zeros((*seg_mask.shape, 3), dtype=np.uint8)
+            for seg_id in active_ids:
+                if int(seg_id) == 0:
+                    continue
+                slot_label = seg_labels[int(seg_id)]
+                color = np.asarray(seg_colors[slot_label][:3], dtype=np.float32) * 255.0
+                visual[seg_mask == seg_id] = np.clip(color, 0, 255).astype(np.uint8)
+            return Image.fromarray(visual, "RGB")
+
+        left = colorize_segmentation(front_seg)
+        right = colorize_segmentation(back_seg)
+        grid = Image.new("RGB", (left.width + right.width, max(left.height, right.height)))
+        grid.paste(left, (0, 0))
+        grid.paste(right, (left.width, 0))
+        grid.save(os.path.join(audit_dir, "stage3_01_unified_masks.png"))
+        return front_seg, back_seg, seg_labels, seg_colors
+
+    def _remove_background(self, image):
+        rgba = np.asarray(image.convert("RGBA"))
+        try:
+            from rembg import remove, new_session
+            result = remove(rgba, session=new_session("u2net"))
+            result = np.asarray(result)
+        except Exception as err:
+            print(f"[2.5A] Background-removal warning; using adaptive border segmentation: {err}", flush=True)
+            rgb = rgba[:, :, :3].astype(np.float32)
+            h, w = rgb.shape[:2]
+            border = np.concatenate((rgb[0, :, :], rgb[-1, :, :], rgb[:, 0, :], rgb[:, -1, :]), axis=0)
+            median = np.median(border, axis=0)
+            dist = np.linalg.norm(rgb - median, axis=2)
+            thresh = max(18.0, min(42.0, float(np.percentile(np.linalg.norm(border - median, axis=1), 95)) * 2.2))
+            alpha = np.where(dist > thresh, 255, 0).astype(np.uint8)
+            result = np.dstack((rgb.astype(np.uint8), alpha))
+        if result.ndim == 2:
+            alpha = result
+        elif result.shape[2] == 4:
+            alpha = result[:, :, 3]
+        else:
+            alpha = np.any(result[:, :, :3] < 250, axis=2).astype(np.uint8) * 255
+        return np.dstack((result[:, :, :3], alpha))
+
+
+================ J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\blender_scripts\autofix_V01.py ================
+import sys, os, json, math, shutil, heapq, bpy, bmesh
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree  # pyright: ignore[reportMissingModuleSource]
+from typing import Any, cast  # pyright: ignore[reportMissingModuleSource]
+
+cfg = json.load(open(sys.argv[sys.argv.index("--") + 1], "r", encoding="utf-8"))
+bpy.ops.wm.read_factory_settings(use_empty=True)
+audit_dir = cfg.get("audit_dir")
+if audit_dir:
+	os.makedirs(audit_dir, exist_ok=True)
+
+inp = cfg["input_mesh"]
+if inp.lower().endswith(".obj"):
+	bpy.ops.wm.obj_import(filepath=inp, forward_axis="NEGATIVE_Z", up_axis="Y")
+else:
+	bpy.ops.import_scene.gltf(filepath=inp)
+
+meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+if not meshes:
+	raise RuntimeError("Nenhuma malha encontrada.")
+
+bpy.ops.object.select_all(action="DESELECT")
+for o in meshes:
+	o.select_set(True)
+bpy.context.view_layer.objects.active = meshes.__getitem__(0)
+if len(meshes) > 1:
+	bpy.ops.object.join()
+
+obj = bpy.context.view_layer.objects.active
+obj.name = "Character_Mesh"
+bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+faces_before = len(obj.data.polygons)
+
+pts0 = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+dy0 = max(v.y for v in pts0) - min(v.y for v in pts0)
+dz0 = max(v.z for v in pts0) - min(v.z for v in pts0)
+if dy0 > dz0 * 1.15:
+	obj.rotation_euler = (math.radians(-90.0), 0.0, 0.0)
+	bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+
+print("[2.1] Sanitize & Symmetrize...", flush=True)
+bm = bmesh.new()
+bm.from_mesh(obj.data)
+bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=cfg.get("merge_distance", 0.001))  # pyright: ignore[reportMissingModuleSource]
+loose_v = [v for v in bm.verts if not v.link_edges]
+if loose_v:
+	bmesh.ops.delete(bm, geom=cast(Any, loose_v), context="VERTS")  # pyright: ignore[reportMissingModuleSource]
+boundary_edges = [e for e in bm.edges if e.is_boundary]
+holes_filled = len(bmesh.ops.holes_fill(bm, edges=boundary_edges, sides=8).get("faces", [])) if boundary_edges else 0
+geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)  # pyright: ignore[reportMissingModuleSource]
+bmesh.ops.symmetrize(bm, input=geom_all, direction="-X", dist=0.002)
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))  # pyright: ignore[reportMissingModuleSource]
+bm.to_mesh(obj.data)
+bm.free()
+obj.data.update()
+
+bbox = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+cur_h = max(max(v.z for v in bbox) - min(v.z for v in bbox), 1e-4)
+scale_factor = float(cfg["target_height_m"]) / cur_h
+obj.scale = (scale_factor, scale_factor, scale_factor)
+bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bpy.ops.object.origin_set(type="ORIGIN_CENTER_OF_VOLUME", center="MEDIAN")
+obj.location.x = 0.0
+obj.location.y = 0.0
+bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+bbox = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+obj.location.z = -min(v.z for v in bbox)
+bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
+
+def export_audit_obj(filename: str) -> None:
+	if audit_dir:
+		bpy.ops.object.select_all(action="DESELECT")
+		obj.select_set(True)
+		bpy.context.view_layer.objects.active = obj
+		bpy.ops.wm.obj_export(
+			filepath=os.path.join(audit_dir, filename),
+			export_selected_objects=True,
+			forward_axis="NEGATIVE_Y",
+			up_axis="Z",
+		)
+
+export_audit_obj("stage1_01_clean_sym.obj")
+
+print("[2.2] High-density remesh & symmetrize...", flush=True)
+bm = bmesh.new()
+bm.from_mesh(obj.data)
+total_area = sum(face.calc_area() for face in bm.faces)
+bm.free()
+target_faces = 1_500_000
+voxel_size = max(0.0010, min(0.0038, math.sqrt(max(total_area, 1e-4) / (target_faces * 0.62))))
+remesh = obj.modifiers.new("HighDensityVoxelRemesh", "REMESH")
+remesh.mode = "VOXEL"
+remesh.voxel_size = voxel_size
+remesh.use_smooth_shade = True
+bpy.context.view_layer.objects.active = obj
+obj.select_set(True)
+bpy.ops.object.modifier_apply(modifier=remesh.name)
+
+bm = bmesh.new()
+bm.from_mesh(obj.data)
+geom_all = list(bm.verts) + list(bm.edges) + list(bm.faces)  # pyright: ignore[reportMissingModuleSource]
+bmesh.ops.symmetrize(bm, input=geom_all, direction="-X", dist=voxel_size * 1.5)
+bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=voxel_size * 0.45)
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))  # pyright: ignore[reportMissingModuleSource]
+bm.to_mesh(obj.data)
+bm.free()
+obj.data.update()
+export_audit_obj("stage2_01_highpoly_1m.obj")
+
+print("[2.3] Creases & area segmentation...", flush=True)
+obj.data.update()
+mesh = obj.data
+vertex_count = len(mesh.vertices)
+face_count = len(mesh.polygons)
+edge_count = len(mesh.edges)
+
+v_co = np.empty((vertex_count, 3), dtype=np.float32)
+mesh.vertices.foreach_get("co", v_co.ravel())
+f_center = np.empty((face_count, 3), dtype=np.float32)
+f_normal = np.empty((face_count, 3), dtype=np.float32)
+mesh.polygons.foreach_get("center", f_center.ravel())
+mesh.polygons.foreach_get("normal", f_normal.ravel())
+loop_start = np.empty(face_count, dtype=np.int32)
+loop_total = np.empty(face_count, dtype=np.int32)
+mesh.polygons.foreach_get("loop_start", loop_start)
+mesh.polygons.foreach_get("loop_total", loop_total)
+loop_v = np.empty(int(loop_total.sum()), dtype=np.int32)
+mesh.loops.foreach_get("vertex_index", loop_v)
+
+face_indices = np.repeat(np.arange(face_count, dtype=np.int32), loop_total)
+loop_offsets = np.arange(loop_v.size, dtype=np.int32)
+face_loop_starts = np.repeat(loop_start, loop_total)
+local_loop = loop_offsets - face_loop_starts
+local_next = (local_loop + 1) % np.repeat(loop_total, loop_total)
+u = loop_v
+v = loop_v[face_loop_starts + local_next]
+
+keys = np.sort(np.column_stack((u, v)), axis=1)
+unique_keys, inverse, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
+internal = counts == 2
+internal_keys = unique_keys[internal]
+internal_inv = np.flatnonzero(internal)
+
+directed_order = np.argsort(inverse, kind="stable")
+directed_starts = np.searchsorted(inverse[directed_order], internal_inv)
+f1 = face_indices[directed_order[directed_starts]]
+f2 = face_indices[directed_order[directed_starts + 1]]
+
+c1 = f_center[f1]
+c2 = f_center[f2]
+n1 = f_normal[f1].copy()
+n2 = f_normal[f2].copy()
+n1_len = np.linalg.norm(n1, axis=1)
+n2_len = np.linalg.norm(n2, axis=1)
+valid_normal = (n1_len >= 1e-8) & (n2_len >= 1e-8)
+n1[valid_normal] /= n1_len[valid_normal, None]
+n2[valid_normal] /= n2_len[valid_normal, None]
+
+concavity = np.zeros(internal_keys.shape[0], dtype=np.float32)
+angle_deg = np.zeros(internal_keys.shape[0], dtype=np.float32)
+if np.any(valid_normal):
+	concavity[valid_normal] = (
+		np.einsum("ij,ij->i", c2[valid_normal] - c1[valid_normal], n1[valid_normal])
+		+ np.einsum("ij,ij->i", c1[valid_normal] - c2[valid_normal], n2[valid_normal])
+	)
+	dots = np.einsum("ij,ij->i", n1[valid_normal], n2[valid_normal])
+	angle_deg[valid_normal] = np.degrees(np.arccos(np.clip(dots, -1.0, 1.0)))
+
+edge_vertices = np.empty((edge_count, 2), dtype=np.int32)
+mesh.edges.foreach_get("vertices", edge_vertices.ravel())
+edge_keys = np.sort(edge_vertices, axis=1)
+edge_dtype = np.dtype([("u", np.int32), ("v", np.int32)])
+edge_keys_sorted = np.ascontiguousarray(edge_keys).view(edge_dtype).reshape(-1)
+edge_order = np.lexsort((edge_keys[:, 1], edge_keys[:, 0]))
+edge_keys_sorted = np.ascontiguousarray(edge_keys[edge_order]).view(edge_dtype).reshape(-1)
+edge_indices_sorted = edge_order
+adj_keys_dtype = np.ascontiguousarray(internal_keys).view(edge_dtype).reshape(-1)
+adj_positions = np.searchsorted(edge_keys_sorted, adj_keys_dtype)
+adj_edge_indices = edge_indices_sorted[np.clip(adj_positions, 0, edge_count - 1)]
+
+seam = np.zeros(edge_count, dtype=np.bool_)
+crease = (valid_normal & (concavity > 1e-6) & (angle_deg > 10.0))
+crease_edge_indices = adj_edge_indices[crease]
+seam[crease_edge_indices] = True
+
+crease_endpoints = edge_vertices[crease_edge_indices]
+seam_degree = np.bincount(crease_endpoints.ravel(), minlength=vertex_count) if crease_endpoints.size else np.zeros(vertex_count, dtype=np.int32)
+u_adj = internal_keys[:, 0]
+v_adj = internal_keys[:, 1]
+bridge = (
+	~crease
+	& valid_normal
+	& (seam_degree[u_adj] == 1)
+	& (seam_degree[v_adj] == 1)
+	& (concavity > 0.0)
+	& (angle_deg > 7.5)
+)
+bridge_edge_indices = adj_edge_indices[bridge]
+seam[bridge_edge_indices] = True
+
+non_crease = ~seam[adj_edge_indices]
+row_face = f1[non_crease]
+col_face = f2[non_crease]
+graph_edges = np.column_stack((np.concatenate((row_face, col_face)), np.concatenate((col_face, row_face))))
+graph_edge_count = graph_edges.shape[0]
+labels = np.arange(face_count, dtype=np.int32)
+
+try:
+	import importlib
+	scipy_sparse = importlib.import_module("scipy.sparse")
+	scipy_csgraph = importlib.import_module("scipy.sparse.csgraph")
+	graph = scipy_sparse.csr_matrix(
+		(np.ones(graph_edge_count, dtype=np.uint8), (graph_edges[:, 0], graph_edges[:, 1])),
+		shape=(face_count, face_count),
+	)
+	labels = scipy_csgraph.connected_components(graph, directed=False, return_labels=True)[1].astype(np.int32)
+except Exception:
+	labels[:] = -1
+	next_label = 0
+	adj_rows = graph_edges[:, 0]
+	adj_cols = graph_edges[:, 1]
+	adj_order = np.argsort(adj_rows, kind="stable")
+	sorted_rows = adj_rows[adj_order]
+	sorted_cols = adj_cols[adj_order]
+	offsets = np.searchsorted(sorted_rows, np.arange(face_count + 1))
+	queue = np.empty(face_count, dtype=np.int32)
+	for start in range(face_count):
+		if labels[start] >= 0:
+			continue
+		labels[start] = next_label
+		queue_head = 0
+		queue_tail = 1
+		queue[0] = start
+		while queue_head < queue_tail:
+			current = int(queue[queue_head])
+			queue_head += 1
+			for neighbor in sorted_cols[offsets[current]:offsets[current + 1]]:
+				neighbor_index = int(neighbor)
+				if labels[neighbor_index] < 0:
+					labels[neighbor_index] = next_label
+					queue[queue_tail] = neighbor_index
+					queue_tail += 1
+		next_label += 1
+
+component_sizes = np.bincount(labels, minlength=int(labels.max()) + 1)
+area_targets = np.arange(component_sizes.size, dtype=np.int32)
+small_components = np.flatnonzero(component_sizes < 120)
+if small_components.size:
+	pairs = np.column_stack((
+		np.concatenate((labels[row_face], labels[col_face])),
+		np.concatenate((labels[col_face], labels[row_face])),
+	))
+	small_mask = np.isin(pairs[:, 0], small_components)
+	pair_rows = pairs[small_mask]
+	pair_rows = pair_rows[pair_rows[:, 0] != pair_rows[:, 1]]
+	if pair_rows.size:
+		order = np.lexsort((pair_rows[:, 1], -component_sizes[pair_rows[:, 1]], pair_rows[:, 0]))
+		sorted_rows = pair_rows[order]
+		_, first = np.unique(sorted_rows[:, 0], return_index=True)
+		best_neighbors = sorted_rows[first, 1]
+		best_sources = sorted_rows[first, 0]
+		area_targets[best_sources] = best_neighbors
+		labels = area_targets[labels]
+area_labels = labels.copy()
+
+mesh.edges.foreach_set("use_seam", seam)
+mesh.update()
+export_audit_obj("stage2_02_creases_areas.obj")
+
+print("[2.4] Smoothed borders...", flush=True)
+seam_edge_indices = np.flatnonzero(seam)
+seam_vertex_indices = np.unique(edge_vertices[seam_edge_indices].ravel()) if seam_edge_indices.size else np.empty(0, dtype=np.int32)
+for _ in range(3):
+		if seam_vertex_indices.size == 0:
+			break
+		seam_u = edge_vertices[seam_edge_indices, 0]
+		seam_v = edge_vertices[seam_edge_indices, 1]
+		neighbor_sums = np.zeros_like(v_co)
+		neighbor_counts = np.zeros(vertex_count, dtype=np.float32)
+		np.add.at(neighbor_sums, seam_u, v_co[seam_v])
+		np.add.at(neighbor_sums, seam_v, v_co[seam_u])
+		np.add.at(neighbor_counts, seam_u, 1.0)
+		np.add.at(neighbor_counts, seam_v, 1.0)
+		valid_counts = neighbor_counts[seam_vertex_indices] > 0.0
+		vertices = seam_vertex_indices[valid_counts]
+		neighbor_average = neighbor_sums[vertices] / neighbor_counts[vertices, None]
+		delta = neighbor_average - v_co[vertices]
+		v_normal = np.empty((vertex_count, 3), dtype=np.float32)
+		mesh.vertices.foreach_get("normal", v_normal.ravel())
+		tangent_delta = delta - v_normal[vertices] * np.einsum("ij,ij->i", delta, v_normal[vertices])[:, None]
+		v_co[vertices] = v_co[vertices] + tangent_delta * 0.5
+		mesh.vertices.foreach_set("co", v_co.ravel())
+		mesh.update()
+
+laplacian = obj.modifiers.new("CreasePreservingLaplacian", "LAPLACIANSMOOTH")
+laplacian.lambda_factor = 0.35
+laplacian.lambda_border = 0.05
+laplacian.iterations = 4
+laplacian.use_volume_preserve = True
+bpy.context.view_layer.objects.active = obj
+obj.select_set(True)
+bpy.ops.object.modifier_apply(modifier=laplacian.name)
+
+bm = bmesh.new()
+bm.from_mesh(obj.data)
+bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))  # pyright: ignore[reportMissingModuleSource]
+bm.to_mesh(obj.data)
+bm.free()
+obj.data.update()
+export_audit_obj("stage2_03_smoothed_borders.obj")
+
+faces_after = len(obj.data.polygons)
+final_pts = [obj.matrix_world @ Vector(c) for c in obj.bound_box]
+final_w = max(v.x for v in final_pts) - min(v.x for v in final_pts)
+final_d = max(v.y for v in final_pts) - min(v.y for v in final_pts)
+final_h = max(v.z for v in final_pts)
+
+print("[2.5] Unified GroundingDINO/SAM 2.1 material projection...", flush=True)
+
+mesh = obj.data
+vertex_count = len(mesh.vertices)
+face_count = len(mesh.polygons)
+f_center = np.empty((face_count, 3), dtype=np.float32)
+f_normal = np.empty((face_count, 3), dtype=np.float32)
+mesh.polygons.foreach_get("center", f_center.ravel())
+mesh.polygons.foreach_get("normal", f_normal.ravel())
+world_matrix = np.asarray(obj.matrix_world, dtype=np.float32)
+world_centers = f_center @ world_matrix[:3, :3].T + world_matrix[:3, 3]
+normal_mat = np.linalg.inv(world_matrix[:3, :3]).T
+world_normals = f_normal @ normal_mat.T
+norms = np.maximum(np.linalg.norm(world_normals, axis=1, keepdims=True), 1e-8)
+world_normals /= norms
+
+face_indices = np.arange(face_count, dtype=np.int32)
+front_seg = np.load(cfg["front_seg"]).astype(np.uint16)
+back_seg = np.load(cfg["back_seg"]).astype(np.uint16)
+front_alpha = np.load(cfg["front_alpha"]).astype(np.uint8)
+back_alpha = np.load(cfg["back_alpha"]).astype(np.uint8)
+seg_labels = {int(key): str(value) for key, value in (cfg.get("seg_labels") or {}).items()}
+seg_colors = cfg.get("seg_colors") or {}
+if front_seg.shape != front_alpha.shape or back_seg.shape != back_alpha.shape:
+	raise ValueError("Unified segmentation and alpha maps must have matching dimensions.")
+for view_name, alpha in (("front", front_alpha), ("back", back_alpha)):
+	if not np.any(alpha > 128):
+		raise ValueError(f"{view_name.title()} silhouette has no pixels with alpha greater than 128.")
+
+min_x = float(world_centers[:, 0].min())
+max_x = float(world_centers[:, 0].max())
+min_y = float(world_centers[:, 1].min())
+max_y = float(world_centers[:, 1].max())
+min_z = float(world_centers[:, 2].min())
+max_z = float(world_centers[:, 2].max())
+depth_resolution = 512
+votes = np.zeros((face_count, max(seg_labels.keys(), default=1) + 1), dtype=np.uint8)
+
+def silhouette_rows(alpha: np.ndarray) -> tuple[np.ndarray, int, int]:
+	silhouette = alpha > 128
+	occupied_y, _ = np.where(silhouette)
+	by0 = int(occupied_y.min())
+	by1 = int(occupied_y.max())
+	row_x0 = np.full(alpha.shape[0], -1, dtype=np.float32)
+	row_x1 = np.full(alpha.shape[0], -1, dtype=np.float32)
+	for row in range(by0, by1 + 1):
+		xs = np.flatnonzero(silhouette[row])
+		if xs.size:
+			row_x0[row] = float(xs.min())
+			row_x1[row] = float(xs.max())
+	valid_rows = np.flatnonzero(row_x0 >= 0)
+	rows = np.arange(alpha.shape[0], dtype=np.float32)
+	row_x0 = np.interp(rows, valid_rows, row_x0[valid_rows]).astype(np.float32)
+	row_x1 = np.interp(rows, valid_rows, row_x1[valid_rows]).astype(np.float32)
+	return np.column_stack((row_x0, row_x1)), by0, by1
+
+front_rows, front_by0, front_by1 = silhouette_rows(front_alpha)
+back_rows, back_by0, back_by1 = silhouette_rows(back_alpha)
+
+def project_view(view_name: str, segmentation: np.ndarray, alpha: np.ndarray,
+		row_bounds: np.ndarray, by0: int, by1: int) -> tuple[np.ndarray, np.ndarray]:
+	if view_name == "back":
+		px = (max_x - world_centers[:, 0]) / max(max_x - min_x, 1e-8)
+		depth = -world_centers[:, 1]
+		facing_ok = world_normals[:, 1] > 0.02
+	else:
+		px = (world_centers[:, 0] - min_x) / max(max_x - min_x, 1e-8)
+		depth = world_centers[:, 1]
+		facing_ok = world_normals[:, 1] < -0.02
+	py = (max_z - world_centers[:, 2]) / max(max_z - min_z, 1e-8)
+	img_h, img_w = segmentation.shape
+	pix_y = np.clip(np.rint(by0 + py * max(by1 - by0, 1)).astype(np.int32), 0, img_h - 1)
+	row_x = row_bounds[pix_y]
+	pix_x = np.clip(
+		np.rint(row_x[:, 0] + np.clip(px, 0.0, 1.0) * (row_x[:, 1] - row_x[:, 0])).astype(np.int32),
+		0,
+		img_w - 1,
+	)
+	grid_x = np.clip((px * (depth_resolution - 1)).astype(np.int32), 0, depth_resolution - 1)
+	grid_y = np.clip((py * (depth_resolution - 1)).astype(np.int32), 0, depth_resolution - 1)
+	depth_grid = np.full((depth_resolution, depth_resolution), np.inf, dtype=np.float32)
+	np.minimum.at(depth_grid, (grid_y, grid_x), depth)
+	visible = np.abs(depth - depth_grid[grid_y, grid_x]) <= 0.012
+	pix_label = segmentation[pix_y, pix_x].astype(np.int32)
+	valid = visible & facing_ok & (alpha[pix_y, pix_x] > 128) & (pix_label > 0)
+	return valid, pix_label
+
+front_valid, front_labels = project_view("front", front_seg, front_alpha, front_rows, front_by0, front_by1)
+back_valid, back_labels = project_view("back", back_seg, back_alpha, back_rows, back_by0, back_by1)
+for projected_labels, valid in ((front_labels, front_valid), (back_labels, back_valid)):
+	valid_indices = face_indices[valid]
+	valid_labels = projected_labels[valid]
+	if valid_indices.size:
+		np.add.at(votes, (valid_indices, valid_labels), 1)
+final_assignment = np.where(np.sum(votes, axis=1) > 0, np.argmax(votes, axis=1), -1).astype(np.int32)
+
+all_adj_row = f1 if "f1" in locals() else np.empty(0, dtype=np.int32)
+all_adj_col = f2 if "f2" in locals() else np.empty(0, dtype=np.int32)
+all_adj_seams = adj_edge_indices if "adj_edge_indices" in locals() else np.empty(0, dtype=np.int32)
+non_seam_edges = ~seam[all_adj_seams]
+open_adj_row = all_adj_row[non_seam_edges]
+open_adj_col = all_adj_col[non_seam_edges]
+
+def propagate_unvoted_faces(adj_row, adj_col, passes):
+	for _ in range(passes):
+		unvoted = final_assignment == -1
+		if not np.any(unvoted):
+			break
+		neighbor_counts = np.zeros((face_count, votes.shape[1]), dtype=np.int32)
+		row_labels = final_assignment[adj_col]
+		valid_row = unvoted[adj_row] & (row_labels >= 0)
+		np.add.at(neighbor_counts, (adj_row[valid_row], row_labels[valid_row]), 1)
+		col_labels = final_assignment[adj_row]
+		valid_col = unvoted[adj_col] & (col_labels >= 0)
+		np.add.at(neighbor_counts, (adj_col[valid_col], col_labels[valid_col]), 1)
+		has_neighbors = np.sum(neighbor_counts, axis=1) > 0
+		propagated = unvoted & has_neighbors
+		final_assignment[propagated] = np.argmax(neighbor_counts[propagated], axis=1).astype(np.int32)
+
+propagate_unvoted_faces(open_adj_row, open_adj_col, 8)
+final_assignment[final_assignment == -1] = 1
+
+for _ in range(6):
+	neighbor_counts = np.zeros((face_count, votes.shape[1]), dtype=np.int32)
+	row_labels = final_assignment[f2]
+	np.add.at(neighbor_counts, (f1, row_labels), 1)
+	col_labels = final_assignment[f1]
+	np.add.at(neighbor_counts, (f2, col_labels), 1)
+	has_neighbors = np.sum(neighbor_counts, axis=1) > 0
+	smooth_assignment = np.argmax(neighbor_counts, axis=1).astype(np.int32)
+	final_assignment[has_neighbors] = smooth_assignment[has_neighbors]
+
+seg_labels.setdefault(1, "01_MAT_Skin")
+seg_colors.setdefault("01_MAT_Skin", [0.88, 0.68, 0.56, 1.0])
+used_seg_ids = np.unique(final_assignment)
+seg_id_to_slot = {int(seg_id): slot for slot, seg_id in enumerate(used_seg_ids)}
+material_names = [seg_labels[int(seg_id)] for seg_id in used_seg_ids]
+material_colors = [seg_colors[name] for name in material_names]
+final_assignment = np.asarray([seg_id_to_slot[int(seg_id)] for seg_id in final_assignment], dtype=np.int32)
+
+material_specs = []
+for name, color in zip(material_names, material_colors):
+	material_specs.append((name, color))
+
+obj.data.materials.clear()
+for name, color in material_specs:
+	mat = bpy.data.materials.new(name=name)
+	cast(Any, mat).diffuse_color = color  # pyright: ignore[reportMissingModuleSource]
+	if hasattr(mat, "surface_render_method"):
+		mat.surface_render_method = "DITHERED"
+	if mat.use_nodes and mat.node_tree is not None:  # pyright: ignore[reportMissingModuleSource]
+		bsdf = mat.node_tree.nodes.get("Principled BSDF")
+		if bsdf:
+			bsdf.inputs["Base Color"].default_value = color
+			bsdf.inputs["Metallic"].default_value = 0.0
+			bsdf.inputs["Roughness"].default_value = 0.65
+	obj.data.materials.append(mat)
+
+mesh.polygons.foreach_set("material_index", final_assignment.astype(np.int32))
+mesh.update()
+material_boundaries = (
+	(final_assignment[f1] != final_assignment[f2])
+	& ((final_assignment[f1] != 0) | (final_assignment[f2] != 0))
+)
+boundary_edge_indices = adj_edge_indices[material_boundaries]
+if boundary_edge_indices.size:
+	seam[boundary_edge_indices] = True
+	mesh.edges.foreach_set("use_seam", seam)
+	sharp_edges = np.zeros(edge_count, dtype=np.bool_)
+	mesh.edges.foreach_get("use_edge_sharp", sharp_edges)
+	sharp_edges[boundary_edge_indices] = True
+	mesh.edges.foreach_set("use_edge_sharp", sharp_edges)
+	boundary_vertices = np.unique(edge_vertices[boundary_edge_indices].ravel())
+	boundary_vertex_mask = np.zeros(vertex_count, dtype=np.bool_)
+	boundary_vertex_mask[boundary_vertices] = True
+	boundary_edges = edge_vertices[boundary_edge_indices]
+	boundary_neighbor_sums = np.zeros_like(v_co)
+	boundary_neighbor_counts = np.zeros(vertex_count, dtype=np.float32)
+	np.add.at(boundary_neighbor_sums, boundary_edges[:, 0], v_co[boundary_edges[:, 1]])
+	np.add.at(boundary_neighbor_sums, boundary_edges[:, 1], v_co[boundary_edges[:, 0]])
+	np.add.at(boundary_neighbor_counts, boundary_edges[:, 0], 1.0)
+	np.add.at(boundary_neighbor_counts, boundary_edges[:, 1], 1.0)
+	for _ in range(4):
+		neighbor_average = (
+			boundary_neighbor_sums[boundary_vertices]
+			/ boundary_neighbor_counts[boundary_vertices, None]
+		)
+		delta = neighbor_average - v_co[boundary_vertices]
+		v_normal = np.empty((vertex_count, 3), dtype=np.float32)
+		mesh.vertices.foreach_get("normal", v_normal.ravel())
+		tangent_delta = delta - v_normal[boundary_vertices] * np.einsum(
+			"ij,ij->i", delta, v_normal[boundary_vertices]
+		)[:, None]
+		v_co[boundary_vertices] += tangent_delta * 0.5
+		mesh.vertices.foreach_set("co", v_co.ravel())
+		mesh.update()
+		neighbor_positions = v_co[boundary_edges]
+		boundary_neighbor_sums.fill(0.0)
+		np.add.at(boundary_neighbor_sums, boundary_edges[:, 0], neighbor_positions[:, 1])
+		np.add.at(boundary_neighbor_sums, boundary_edges[:, 1], neighbor_positions[:, 0])
+	one_ring_edges = boundary_vertex_mask[edge_vertices].any(axis=1)
+	one_ring_vertices = np.unique(edge_vertices[one_ring_edges].ravel())
+	one_ring_vertices = one_ring_vertices[~boundary_vertex_mask[one_ring_vertices]]
+	mesh.update()
+	v_normal = np.empty((vertex_count, 3), dtype=np.float32)
+	mesh.vertices.foreach_get("normal", v_normal.ravel())
+	v_co[boundary_vertices] -= v_normal[boundary_vertices] * 0.0022
+	v_co[one_ring_vertices] -= v_normal[one_ring_vertices] * 0.0010
+	mesh.vertices.foreach_set("co", v_co.ravel())
+	mesh.update()
+	crease_bm = bmesh.new()
+	crease_bm.from_mesh(mesh)
+	bmesh.ops.recalc_face_normals(crease_bm, faces=list(crease_bm.faces))  # pyright: ignore[reportMissingModuleSource]
+	crease_bm.to_mesh(mesh)
+	crease_bm.free()
+	mesh.update()
+material_face_counts = {
+	name: int(np.count_nonzero(final_assignment == material_index))
+	for material_index, name in enumerate(material_names)
+}
+
+if not audit_dir:
+	raise RuntimeError("Stage 02 requires audit_dir to preserve its high-poly and bake outputs.")
+os.makedirs(audit_dir, exist_ok=True)
+bpy.ops.export_scene.gltf(
+	filepath=os.path.join(audit_dir, "stage3_03_highpoly_materials.glb"),
+	export_format="GLB",
+	export_materials="EXPORT",
+)
+
+print("[2.6] Bridge-free QuadriFlow remesh & BVH material transfer...", flush=True)
+highpoly_source = obj.copy()
+highpoly_source.data = obj.data.copy()
+highpoly_source.name = "Character_Highpoly_Bake_Source"
+bpy.context.collection.objects.link(highpoly_source)
+
+bake_materials = list(obj.data.materials)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.ops.object.mode_set(mode="OBJECT")
+for modifier in list(obj.modifiers):
+	obj.modifiers.remove(modifier)
+bpy.ops.object.quadriflow_remesh(
+	use_mesh_symmetry=True,
+	use_preserve_sharp=True,
+	use_preserve_boundary=True,
+	smooth_normals=True,
+	mode="FACES",
+	target_faces=18000,
+)
+obj.data.materials.clear()
+for material in bake_materials:
+	obj.data.materials.append(material)
+
+source_bvh = BVHTree.FromObject(highpoly_source, bpy.context.evaluated_depsgraph_get())
+source_mesh = highpoly_source.data
+quad_assignment = np.zeros(len(obj.data.polygons), dtype=np.int32)
+for face in obj.data.polygons:
+	nearest = source_bvh.find_nearest(face.center)
+	if nearest is None or nearest[2] is None:
+		raise RuntimeError(f"Unable to map QuadriFlow face {face.index} to its high-poly source.")
+	quad_assignment[face.index] = int(source_mesh.polygons[int(nearest[2])].material_index)
+obj.data.polygons.foreach_set("material_index", quad_assignment)
+obj.data.update()
+
+quad_bm = bmesh.new()
+quad_bm.from_mesh(obj.data)
+quad_adjacencies = [
+	(edge.link_faces[0].index, edge.link_faces[1].index)
+	for edge in quad_bm.edges
+	if len(edge.link_faces) == 2 and not edge.seam
+]
+if quad_adjacencies:
+	quad_edge_pairs = np.asarray(quad_adjacencies, dtype=np.int32)
+	quad_rows = quad_edge_pairs[:, 0]
+	quad_cols = quad_edge_pairs[:, 1]
+	for _ in range(2):
+		neighbor_counts = np.zeros((len(quad_assignment), len(material_names)), dtype=np.int32)
+		np.add.at(neighbor_counts, (quad_rows, quad_assignment[quad_cols]), 1)
+		np.add.at(neighbor_counts, (quad_cols, quad_assignment[quad_rows]), 1)
+		has_neighbors = np.sum(neighbor_counts, axis=1) > 0
+		smooth_assignment = np.argmax(neighbor_counts, axis=1).astype(np.int32)
+		quad_assignment[has_neighbors] = smooth_assignment[has_neighbors]
+for face in quad_bm.faces:
+	face.material_index = int(quad_assignment[face.index])
+for edge in quad_bm.edges:
+	if len(edge.link_faces) == 2 and edge.link_faces[0].material_index != edge.link_faces[1].material_index:
+		edge.seam = True
+		edge.smooth = False
+quad_bm.to_mesh(obj.data)
+quad_bm.free()
+obj.data.update()
+
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.mode_set(mode="EDIT")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.uv.unwrap(method="CONFORMAL", margin=0.015)
+bpy.ops.object.mode_set(mode="OBJECT")
+
+ao_bake_path = os.path.splitext(cfg["output_obj"])[0] + "_ao_bake.png"
+ao_image = bpy.data.images.new(
+	"Autofix_AO_Bake",
+	width=2048,
+	height=2048,
+	alpha=False,
+	float_buffer=False,
+)
+ao_image.filepath_raw = ao_bake_path
+ao_image.file_format = "PNG"
+for material in obj.data.materials:
+	if material is None:
+		continue
+	material.use_nodes = True
+	node_tree = material.node_tree
+	if node_tree is None:
+		raise RuntimeError(f"Unable to create bake nodes for material {material.name!r}.")
+	for node in node_tree.nodes:
+		node.select = False
+	image_node = node_tree.nodes.new("ShaderNodeTexImage")
+	image_node.image = ao_image
+	image_node.select = True
+	node_tree.nodes.active = image_node
+
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 24
+scene.render.resolution_x = 2048
+scene.render.resolution_y = 2048
+scene.render.resolution_percentage = 100
+scene.render.bake.use_selected_to_active = True
+scene.render.bake.margin = 16
+scene.render.bake.cage_extrusion = 0.012
+scene.render.bake.max_ray_distance = 0.10
+
+bpy.ops.object.select_all(action="DESELECT")
+highpoly_source.select_set(True)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.bake(type="AO")
+ao_image.save()
+shutil.copy2(ao_bake_path, os.path.join(audit_dir, "stage4_02_ao_bake.png"))
+
+highpoly_source.hide_render = True
+highpoly_source.hide_set(True)
+bpy.data.objects.remove(highpoly_source, do_unlink=True)
+
+faces_after = len(obj.data.polygons)
+material_face_counts = {
+	name: int(sum(face.material_index == index for face in obj.data.polygons))
+	for index, name in enumerate(material_names)
+}
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.export_scene.gltf(
+	filepath=os.path.join(audit_dir, "stage4_01_quadriflow_locked.glb"),
+	export_format="GLB",
+	export_materials="EXPORT",
+)
+bpy.ops.wm.obj_export(
+	filepath=cfg["output_obj"],
+	export_selected_objects=True,
+	forward_axis="NEGATIVE_Y",
+	up_axis="Z",
+	export_materials=True,
+	export_uv=True,
+	export_normals=True,
+)
+
+report = {
+	"faces_before": faces_before,
+	"faces_after": faces_after,
+	"holes_filled": holes_filled,
+	"w": float(final_w),
+	"d": float(final_d),
+	"h": float(final_h),
+	"seg_labels": seg_labels,
+	"material_face_counts": material_face_counts,
+	"ao_bake_path": ao_bake_path,
+}
+with open(cfg["report_json"], "w", encoding="utf-8") as f:
+	json.dump(report, f, indent=2)
+with open(os.path.join(audit_dir, "stage4_03_autofix_report.json"), "w", encoding="utf-8") as f:
+	json.dump(report, f, indent=2)
+sys.exit(0)
+
