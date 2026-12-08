@@ -38,7 +38,7 @@ class TacticsBlenderAutoFix:
             
         active_mesh = (raw_obj_override or "").strip() or (mesh_path or "").strip()
         if not active_mesh or not os.path.exists(active_mesh):
-            raise FileNotFoundError(f"[ERRO DE ARQUIVO - TacticsBlenderAutoFix] Malha pintada nao encontrada: {active_mesh}. Acao: Certifique-se de executar a geracao 3D e pintura 360 antes do AutoFix.")
+            raise FileNotFoundError(f"[ERRO DE ARQUIVO - TacticsBlenderAutoFix] Malha nao encontrada: {active_mesh}. Acao: Certifique-se de fornecer um arquivo de malha valido.")
             
         wip_dir = os.path.join(WIP_ROOT, c_name)
         os.makedirs(wip_dir, exist_ok=True)
@@ -46,7 +46,13 @@ class TacticsBlenderAutoFix:
         audit_dir = AUDIT_DIR
         if os.path.exists(audit_dir):
             import shutil
-            shutil.rmtree(audit_dir)
+            for entry in os.listdir(audit_dir):
+                if entry.startswith(("stage1_", "stage2_", "stage3_", "stage4_")):
+                    entry_path = os.path.join(audit_dir, entry)
+                    if os.path.isdir(entry_path):
+                        shutil.rmtree(entry_path)
+                    else:
+                        os.remove(entry_path)
         os.makedirs(audit_dir, exist_ok=True)
         
         out_obj = os.path.join(wip_dir, f"{c_name}_autofix.obj")
@@ -58,15 +64,6 @@ class TacticsBlenderAutoFix:
         cfg_fd, cfg_file = tempfile.mkstemp(suffix=".json")
         os.close(cfg_fd)
         
-        raw_materials_json = os.path.join(wip_dir, f"{c_name}_raw_materials.json")
-        material_metadata = []
-        if os.path.exists(raw_materials_json):
-            try:
-                with open(raw_materials_json, "r", encoding="utf-8") as f_meta:
-                    material_metadata = json.load(f_meta).get("materials", [])
-            except Exception:
-                pass
-                
         cfg = {
             "character_name": c_name,
             "input_mesh": active_mesh,
@@ -78,14 +75,20 @@ class TacticsBlenderAutoFix:
             "smooth_iterations": int(smooth_iterations),
             "target_height_m": float(target_height_m),
             "gender": str(gender),
-            "audit_dir": audit_dir,
-            "material_metadata": material_metadata
+            "audit_dir": audit_dir
         }
         
         with open(cfg_file, "w", encoding="utf-8") as f:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
             
         try:
+            timeout_env = os.environ.get("BLENDER_AUTOFIX_TIMEOUT_SEC", "600")
+            try:
+                timeout_sec = int(timeout_env)
+            except ValueError:
+                print(f"[AVISO DE CONFIGURACAO - TacticsBlenderAutoFix] Valor invalido para BLENDER_AUTOFIX_TIMEOUT_SEC ('{timeout_env}'), usando 600 segundos.")
+                timeout_sec = 600
+
             proc = subprocess.Popen(
                 [BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "-P", AUTOFIX_SCRIPT, "--", cfg_file],
                 stdout=subprocess.PIPE,
@@ -96,12 +99,24 @@ class TacticsBlenderAutoFix:
                 creationflags=0x08000000,
             )
             output_lines = []
-            if proc.stdout is not None:
-                for line in proc.stdout:
-                    line_text = line.rstrip()
-                    print(line_text, flush=True)
-                    output_lines.append(line_text)
-            returncode = proc.wait()
+            try:
+                import time
+                start_time = time.time()
+                while True:
+                    line = proc.stdout.readline()
+                    if line == '' and proc.poll() is not None:
+                        break
+                    if line:
+                        line_text = line.rstrip()
+                        print(line_text, flush=True)
+                        output_lines.append(line_text)
+                    if time.time() - start_time > timeout_sec:
+                        proc.kill()
+                        raise subprocess.TimeoutExpired(proc.args, timeout_sec)
+            except subprocess.TimeoutExpired as te:
+                partial_output = "\n".join(output_lines) if output_lines else str(te)
+                raise RuntimeError(f"[ERRO DE TIMEOUT - TacticsBlenderAutoFix] Blender ultrapassou o limite de {timeout_sec} segundos. Saida parcial:\n{partial_output}") from te
+            returncode = proc.returncode
             
             if returncode != 0 or not os.path.exists(out_obj):
                 raise RuntimeError(f"Erro no pipeline Blender AutoFix:\n" + "\n".join(output_lines))
@@ -116,5 +131,5 @@ class TacticsBlenderAutoFix:
                 if os.path.exists(tmp):
                     try:
                         os.remove(tmp)
-                    except Exception:
-                        pass
+                    except Exception as ex:
+                        print(f"[AVISO DE LIMPEZA - TacticsBlenderAutoFix] Nao foi possivel remover o arquivo temporario {tmp}: {ex}")
