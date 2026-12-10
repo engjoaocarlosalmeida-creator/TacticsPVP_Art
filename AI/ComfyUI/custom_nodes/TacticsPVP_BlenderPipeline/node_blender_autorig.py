@@ -12,7 +12,7 @@ def _scan_painted_objs():
     for p in patterns:
         files.extend(glob.glob(p, recursive=True))
     try:
-        files.sort(key=lambda x: (0 if "_painted2x.obj" in x else 1, -os.path.getmtime(x)))
+        files.sort(key=lambda x: (0 if "_paint_2x.obj" in x else 1, -os.path.getmtime(x)))
     except Exception:
         pass
     fallback = r"J:\TacticsPVP_Art\AI\ComfyUI\output\hunyuan3d\untextured_mesh_autofix_painted2x.obj"

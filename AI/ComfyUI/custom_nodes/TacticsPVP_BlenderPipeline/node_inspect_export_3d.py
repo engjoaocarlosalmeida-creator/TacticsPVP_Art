@@ -38,16 +38,30 @@ def _scan_glbs():
     )
     return ["(Aguardar Geracao 3D)"] + files
 
-def _resolve_glb(selected, piped, force_existing=False):
-    if force_existing and selected and os.path.exists(selected):
+def _is_real_glb(path):
+    # GLB de verdade: extensao .glb E magic bytes "glTF". OBJ renomeado nao passa.
+    if not path or not str(path).lower().endswith(".glb") or not os.path.exists(path):
+        return False
+    try:
+        with open(path, "rb") as f:
+            return f.read(4) == b"glTF"
+    except OSError:
+        return False
+
+def _resolve_glb(selected, piped, force_existing=False, require_real_glb=False):
+    def ok(path):
+        return _is_real_glb(path) if require_real_glb else bool(path and os.path.exists(path))
+    if force_existing and ok(selected):
         return selected
-    if not force_existing and piped and os.path.exists(piped):
+    if not force_existing and ok(piped):
         return piped
-    if selected and os.path.exists(selected):
+    if ok(selected):
         return selected
     glbs = _scan_glbs()
-    cand = glbs[1] if len(glbs) > 1 else None
-    return cand if cand and os.path.exists(cand) else None
+    for cand in glbs[1:]:
+        if ok(cand):
+            return cand
+    return None
 
 @server.PromptServer.instance.routes.post("/tactics/stage_preview_3d")
 async def api_stage_preview_3d(request):
@@ -92,9 +106,9 @@ async def api_export_final_3d(request):
     clean = "".join(c for c in data.get("name", "").strip() if c.isalnum() or c in ("_", "-"))
     if not clean:
         return web.json_response({"ok": False, "message": "Digite um nome de arquivo valido."})
-    glb = _resolve_glb(data.get("selected_glb", ""), data.get("glb_path", ""), True)
+    glb = _resolve_glb(data.get("selected_glb", ""), data.get("glb_path", ""), True, require_real_glb=True)
     if not glb:
-        return web.json_response({"ok": False, "message": "Nenhum GLB encontrado."})
+        return web.json_response({"ok": False, "message": "Nenhum GLB valido encontrado (arquivo .glb com cabecalho glTF). OBJ nao e GLB."})
     os.makedirs(DEST_MODELS, exist_ok=True)
     dest = os.path.join(DEST_MODELS, f"{clean}_V01.glb")
 
@@ -112,8 +126,9 @@ async def api_export_final_3d(request):
         f"bpy.ops.export_scene.gltf(filepath=r'{dest}', export_format='GLB', export_yup=True, export_skins=True, export_animations=True, export_nla_strips=True)"
     )
     res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", py_slim], capture_output=True, text=True, creationflags=0x08000000)
-    if res.returncode != 0 or not os.path.exists(dest):
-        shutil.copy2(glb, dest)
+    if res.returncode != 0 or not _is_real_glb(dest):
+        tail = (res.stderr or res.stdout or "").strip()[-500:]
+        return web.json_response({"ok": False, "message": "Export falhou no Blender (nenhum arquivo copiado como fallback): " + tail})
     return web.json_response({"ok": True, "message": f"Exportado para Godot 4 (enxuto Idle + Idle_To): {dest} | Arena GLB arquivado em: {arena_dest}"})
 
 ALLOWED_FOLDERS = {
@@ -222,7 +237,7 @@ class TacticsInspectAndExport3D:
                 elif hasattr(mat, "image") and mat.image is not None:
                     img = mat.image
             if img is None and glb and os.path.exists(glb):
-                base_cand = os.path.splitext(glb)[0].replace("_painted2x", "") + "_albedo2k.png"
+                base_cand = os.path.splitext(glb)[0].replace("_paint_2x", "") + "_albedo2k.png"
                 if os.path.exists(base_cand):
                     img = Image.open(base_cand).convert("RGB")
             if img is not None:

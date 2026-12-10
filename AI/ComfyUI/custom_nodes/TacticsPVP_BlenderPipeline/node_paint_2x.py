@@ -1,6 +1,5 @@
 import os, glob, trimesh, torch, numpy as np
 from PIL import Image
-from .paint_2x_blender import paint_from_2x_views, paint_from_mv_batch
 
 try:
     from comfy_api.latest._util.geometry_types import MESH
@@ -10,7 +9,7 @@ except Exception:
 def _scan_clean_objs():
     pattern = r"J:\TacticsPVP_Art\Characters\03_WIP\**\*_autofix.obj"
     files = glob.glob(pattern, recursive=True)
-    clean_files = [f for f in files if not f.endswith("_painted2x.obj")]
+    clean_files = [f for f in files if not f.endswith("_paint_2x.obj")]
     try:
         clean_files.sort(key=os.path.getmtime, reverse=True)
     except Exception:
@@ -31,7 +30,6 @@ class TacticsPaint2XViews:
             "optional": {
                 "concept_sheet_path": ("STRING", {"default": "", "forceInput": True}),
                 "clean_obj_override": ("STRING", {"default": "", "forceInput": True}),
-                "mv_images": ("IMAGE",),
             }
         }
     @classmethod
@@ -42,7 +40,7 @@ class TacticsPaint2XViews:
     FUNCTION = "run_paint"
     CATEGORY = "TacticsPVP/3D Pipeline"
 
-    def run_paint(self, clean_obj_path, views_2x_dir, concept_sheet_path="", clean_obj_override="", mv_images=None):
+    def run_paint(self, clean_obj_path, views_2x_dir, concept_sheet_path="", clean_obj_override=""):
         mesh_in = (clean_obj_override.strip() if (clean_obj_override and clean_obj_override.strip()) else clean_obj_path) or ""
         mesh_in = mesh_in.strip()
         if not mesh_in or not os.path.exists(mesh_in):
@@ -56,17 +54,14 @@ class TacticsPaint2XViews:
                 break
         character_name = mesh_base
         
-        if mv_images is not None:
-            out_obj, rep = paint_from_mv_batch(mesh_in, mv_images)
-        else:
-            target_input = concept_sheet_path.strip() if (concept_sheet_path and concept_sheet_path.strip()) else ""
-            if not target_input:
-                auto_sheet = os.path.join(mesh_dir, f"Concept_Full_{character_name}.png")
-                target_input = auto_sheet if os.path.exists(auto_sheet) else (views_2x_dir or "").strip()
-            if not target_input or not os.path.exists(target_input):
-                raise FileNotFoundError(f"[ERRO DE ARQUIVO - TacticsPaint2XViews] Imagem Concept_Full ou pasta de vistas 2X nao encontrada: {target_input}. Acao: Verifique o caminho da imagem no no LoadHunyuan3DImage.")
-            out_obj, rep = paint_from_2x_views(mesh_in, target_input)
-        tex_png = os.path.splitext(mesh_in).__getitem__(0) + "_albedo2k.png"
+        target_input = concept_sheet_path.strip() if (concept_sheet_path and concept_sheet_path.strip()) else ""
+        if not target_input:
+            auto_sheet = os.path.join(mesh_dir, f"Concept_Full_{character_name}.png")
+            target_input = auto_sheet if os.path.exists(auto_sheet) else (views_2x_dir or "").strip()
+        if not target_input or not os.path.exists(target_input):
+            raise FileNotFoundError(f"[ERRO DE ARQUIVO - TacticsPaint2XViews] Imagem Concept_Full ou pasta de vistas 2X nao encontrada: {target_input}. Acao: Verifique o caminho da imagem no no LoadHunyuan3DImage.")
+        out_obj, rep = paint_from_2x_views(mesh_in, target_input)
+        tex_png = os.path.join(mesh_dir, character_name + "_paint_albedo2k.png")
         tm = trimesh.load(out_obj, force="mesh")
         verts = torch.tensor(tm.vertices, dtype=torch.float32)
         faces = torch.tensor(tm.faces, dtype=torch.int64)
