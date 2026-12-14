@@ -31,3 +31,11 @@ Characters/01_Base_Library/Raw_Bundles/
 Characters/03_WIP/
 _obsoletos/
 .mcp.json
+ 
+# Seguranca lote1 2026-12-14 
+.mcp.json.bak* 
+*.bak-* 
+*.log 
+*.glb.falso 
+.env 
+.env.* 
