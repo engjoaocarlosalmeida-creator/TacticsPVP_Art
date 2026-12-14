@@ -26,3 +26,8 @@ You are an **executor**, not an architect.
 - **Blender:** `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`. Never touch third-party custom nodes unless explicitly targeted.
 - **Zero Hardcode (Mandatory):** Never write fixed height ratios, fixed Y planes, closed garment/keyword lists, invented RGB colors, or hardcoded character parameters. Derive all behavior dynamically from geometry, character prompts, and 2D image data.
 - **Zero Silent Errors:** Never swallow exceptions with `except: pass`. Log a warning or raise a clear error instead.
+## 4. Model Policy (decisao do Joao, 2026-12-13)
+- Default executor: gemini-3.5-flash-lite, thinking low. Cascata do despachante: 3.5-flash-lite -> 3.1-flash-lite.
+- Strong model (Hydrogen) only for architecture/review. Fusion/Auto only for hard cases.
+- MCP ClickUp: short tool list only (list/get/update status + minimal navigation); never load all 162 tools.
+- Single instruction source: this file. AGENTS.md/GEMINI.md at repo root are pointers to here; do not duplicate rules there.

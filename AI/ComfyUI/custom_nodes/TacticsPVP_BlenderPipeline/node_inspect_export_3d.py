@@ -1,4 +1,4 @@
-import os, glob, shutil, subprocess, trimesh, torch
+import os, glob, shutil, subprocess, logging, trimesh, torch
 import numpy as np
 from PIL import Image
 try:
@@ -63,6 +63,17 @@ def _resolve_glb(selected, piped, force_existing=False, require_real_glb=False):
             return cand
     return None
 
+def _remove_old_export(path):
+    if not os.path.exists(path):
+        return None
+    try:
+        os.remove(path)
+        return None
+    except OSError as exc:
+        message = f"Nao foi possivel remover o arquivo antigo '{path}': {exc}"
+        logging.error(message)
+        return message
+
 @server.PromptServer.instance.routes.post("/tactics/stage_preview_3d")
 async def api_stage_preview_3d(request):
     data = await request.json()
@@ -115,7 +126,18 @@ async def api_export_final_3d(request):
     arena_dir = os.path.join(WIP_DIR, clean)
     os.makedirs(arena_dir, exist_ok=True)
     arena_dest = os.path.join(arena_dir, f"{clean}_arena_V01.glb")
-    shutil.copy2(glb, arena_dest)
+    remove_error = _remove_old_export(dest)
+    if remove_error:
+        return web.json_response({"ok": False, "message": "Export falhou: " + remove_error})
+    remove_error = _remove_old_export(arena_dest)
+    if remove_error:
+        return web.json_response({"ok": False, "message": "Export falhou: " + remove_error})
+    try:
+        shutil.copy2(glb, arena_dest)
+    except OSError as exc:
+        detail = f"Falha ao gravar arquivo Arena '{arena_dest}': {exc}"
+        logging.error(detail)
+        return web.json_response({"ok": False, "message": detail})
 
     py_slim = (
         f"import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); "
@@ -125,10 +147,20 @@ async def api_export_final_3d(request):
         f"(arm and arm.animation_data and [arm.animation_data.nla_tracks.remove(t) for t in list(arm.animation_data.nla_tracks) if t.name not in ('Idle', 'Idle_To')]); "
         f"bpy.ops.export_scene.gltf(filepath=r'{dest}', export_format='GLB', export_yup=True, export_skins=True, export_animations=True, export_nla_strips=True)"
     )
-    res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", py_slim], capture_output=True, text=True, creationflags=0x08000000)
+    try:
+        res = subprocess.run([BLENDER_EXE, "-b", "--factory-startup", "--python-exit-code", "1", "--python-expr", py_slim], capture_output=True, text=True, creationflags=0x08000000)
+    except OSError as exc:
+        detail = f"Falha ao iniciar o Blender para gravar '{dest}': {exc}"
+        logging.error(detail)
+        return web.json_response({"ok": False, "message": detail})
     if res.returncode != 0 or not _is_real_glb(dest):
         tail = (res.stderr or res.stdout or "").strip()[-500:]
-        return web.json_response({"ok": False, "message": "Export falhou no Blender (nenhum arquivo copiado como fallback): " + tail})
+        cleanup_error = _remove_old_export(dest)
+        detail = "Export falhou no Blender (nenhum arquivo copiado como fallback): " + tail
+        if cleanup_error:
+            detail += "; " + cleanup_error
+        logging.error(detail)
+        return web.json_response({"ok": False, "message": detail})
     return web.json_response({"ok": True, "message": f"Exportado para Godot 4 (enxuto Idle + Idle_To): {dest} | Arena GLB arquivado em: {arena_dest}"})
 
 ALLOWED_FOLDERS = {

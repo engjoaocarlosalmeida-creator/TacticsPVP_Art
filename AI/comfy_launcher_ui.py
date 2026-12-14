@@ -1,4 +1,4 @@
-import os, sys, re, time, socket, subprocess, threading, webbrowser, py_compile
+import os, sys, re, time, socket, subprocess, threading, webbrowser, py_compile, datetime
 import tkinter as tk
 IPC_PORT = 48188
 
@@ -18,6 +18,11 @@ COMFY_DIR = r"J:\TacticsPVP_Art\AI\ComfyUI"
 NODES_PY = r"J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\ComfyUI-Hunyuan3D-2.1\nodes.py"
 PORT = 8188
 URL = f"http://127.0.0.1:{PORT}"
+LOG_FILE = r"J:\TacticsPVP_Art\AI\comfy_launcher.log"
+LOG_MAX_BYTES = 5 * 1024 * 1024  # 5 MB por arquivo
+LOG_BACKUP_COUNT = 2  # atual + .1 + .2 = 3 arquivos, teto ~15 MB
+_LOG_LOCK = threading.Lock()
+START_TIMEOUT_S = 180
 
 class ComfyLauncherApp:
     def __init__(self, root):
@@ -42,7 +47,7 @@ class ComfyLauncherApp:
         btn_cfg = {"font": ("Segoe UI", 9, "bold"), "fg": "#ffffff", "relief": tk.FLAT, "padx": 14, "pady": 6, "cursor": "hand2"}
         self.action_buttons = [
             tk.Button(top, text="Iniciar", bg="#16a34a", activebackground="#15803d", command=lambda: self._run_guarded(self.cmd_iniciar), **btn_cfg),
-            tk.Button(top, text="Atualizar", bg="#2563eb", activebackground="#1d4ed8", command=lambda: self._run_guarded(self.cmd_atualizar), **btn_cfg),
+            tk.Button(top, text="Validar", bg="#2563eb", activebackground="#1d4ed8", command=lambda: self._run_guarded(self.cmd_atualizar), **btn_cfg),
             tk.Button(top, text="Reiniciar", bg="#d97706", activebackground="#b45309", command=lambda: self._run_guarded(self.cmd_reiniciar), **btn_cfg),
             tk.Button(top, text="Desconectar", bg="#dc2626", activebackground="#b91c1c", command=lambda: self._run_guarded(self.cmd_desconectar), **btn_cfg),
         ]
@@ -90,7 +95,7 @@ class ComfyLauncherApp:
             pystray.MenuItem("Abrir Painel", lambda i, it: self.root.after(0, self.show_window), default=True),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Iniciar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_iniciar))),
-            pystray.MenuItem("Atualizar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_atualizar))),
+            pystray.MenuItem("Validar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_atualizar))),
             pystray.MenuItem("Reiniciar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_reiniciar))),
             pystray.MenuItem("Desconectar", lambda i, it: self.root.after(0, lambda: self._run_guarded(self.cmd_desconectar))),
             pystray.Menu.SEPARATOR,
@@ -132,7 +137,36 @@ class ComfyLauncherApp:
         if event.widget is self.root and self.root.state() == "iconic":
             self.root.withdraw()
 
+    def _rotate_log_if_needed(self):
+        # Rotacao por tamanho: passou de LOG_MAX_BYTES, atual -> .1, .1 -> .2,
+        # apaga o mais velho. Mantem LOG_BACKUP_COUNT antigos + o atual.
+        try:
+            if os.path.getsize(LOG_FILE) < LOG_MAX_BYTES:
+                return
+        except OSError:
+            return
+        oldest = f"{LOG_FILE}.{LOG_BACKUP_COUNT}"
+        try:
+            if os.path.exists(oldest):
+                os.remove(oldest)
+            for i in range(LOG_BACKUP_COUNT - 1, 0, -1):
+                src = f"{LOG_FILE}.{i}"
+                if os.path.exists(src):
+                    os.replace(src, f"{LOG_FILE}.{i + 1}")
+            os.replace(LOG_FILE, f"{LOG_FILE}.1")
+        except OSError:
+            pass
+
     def log(self, text):
+        try:
+            ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with _LOG_LOCK:
+                self._rotate_log_if_needed()
+                with open(LOG_FILE, "a", encoding="utf-8", errors="replace") as f:
+                    for line in text.splitlines() or [""]:
+                        f.write(f"[{ts}] {line}\n")
+        except Exception:
+            pass
         def _append():
             self.log_box.configure(state=tk.NORMAL)
             self.log_box.insert(tk.END, text)
@@ -175,25 +209,99 @@ class ComfyLauncherApp:
             s.settimeout(0.4)
             return s.connect_ex(("127.0.0.1", PORT)) == 0
 
-    def _kill_existing(self):
+    def _port_pids(self):
+        pids = []
+        try:
+            out = subprocess.run(["netstat", "-aon"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, creationflags=0x08000000).stdout or ""
+        except Exception:
+            return pids
+        for line in out.splitlines():
+            parts = line.split()
+            if len(parts) >= 5 and parts[0].upper() == "TCP" and parts[1].endswith(f":{PORT}") and parts[3].upper() == "LISTENING":
+                try:
+                    pid = int(parts[4])
+                except ValueError:
+                    continue
+                if pid not in pids:
+                    pids.append(pid)
+        return pids
+
+    def _pid_info(self, pid):
+        # psutil primeiro: le executavel e linha de comando mesmo de processo
+        # em outra sessao, onde o CIM pode voltar vazio (defeito OS_C 01).
+        try:
+            import psutil
+            proc = psutil.Process(pid)
+            exe = proc.exe() or ""
+            cmd = subprocess.list2cmdline(proc.cmdline() or [])
+            if exe or cmd:
+                return f"{exe}|{cmd}"
+        except Exception:
+            pass
+        try:
+            ps = f"$p=Get-CimInstance Win32_Process -Filter 'ProcessId={pid}'; if ($p) {{ $p.ExecutablePath + '|' + $p.CommandLine }}"
+            out = subprocess.run(["powershell","-NoProfile","-Command",ps], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, creationflags=0x08000000, timeout=10).stdout or ""
+            return out.strip()
+        except Exception:
+            return ""
+
+    @staticmethod
+    def _is_comfyui_process(info):
+        # ComfyUI legitimo: python do venv OU linha de comando apontando pro
+        # main.py do projeto (mesmo com Python do sistema). Alheio nao mata.
+        low = (info or "").lower().replace("/", "\\")
+        exe = low.partition("|")[0].strip().strip('"')
+        main_py = os.path.join(COMFY_DIR, "main.py").lower()
+        venv_exes = {PYTHON_EXE.lower(), PYTHON_EXE.lower().replace("python.exe", "pythonw.exe")}
+        return exe in venv_exes or re.search(re.escape(main_py) + r'(?=["\s]|$)', low) is not None
+    def _kill_existing(self, log_steps=False):
+        proc_pid = self.proc.pid if self.proc else None
+        listening_pids = self._port_pids()
         if self.proc and self.proc.poll() is None:
             try:
                 self.proc.terminate()
                 self.proc.wait(timeout=3)
-            except Exception:
-                try: self.proc.kill()
-                except Exception: pass
+                if log_steps:
+                    self.log(f"[Desconectar] Processo do servidor encerrado (PID {proc_pid}).\n")
+            except Exception as e:
+                if log_steps:
+                    self.log(f"[Desconectar] terminate do PID {proc_pid} falhou ({e!r}); tentando kill.\n")
+                try:
+                    self.proc.kill()
+                    if log_steps:
+                        self.log(f"[Desconectar] Processo do servidor encerrado via kill (PID {proc_pid}).\n")
+                except Exception as e2:
+                    if log_steps:
+                        self.log(f"[Desconectar] ERRO ao encerrar PID {proc_pid}: {e2!r}\n")
+        elif log_steps and not listening_pids:
+            self.log("[Desconectar] Nenhum processo do servidor em execucao.\n")
         self.proc = None
         self.is_online = False
         self.is_busy = False
         self.light_state = "off"
         self.last_log_ts = time.time()
-        cmd = f'for /f "tokens=5" %a in (\'netstat -aon ^| findstr ":{PORT}" ^| findstr "LISTENING"\') do taskkill /F /T /PID %a'
-        subprocess.run(cmd, shell=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
+        other_pids = [pid for pid in listening_pids if pid != proc_pid]
+        for pid in other_pids:
+            info = self._pid_info(pid)
+            is_project = self._is_comfyui_process(info)
+            if not is_project:
+                self.log(f"[Launcher] Porta {PORT} ocupada por processo nao-ComfyUI (PID {pid}: {info or 'sem info'}); NAO vou matar. Feche-o manualmente.\n")
+                continue
+            if log_steps:
+                self.log(f"[Desconectar] Encerrando ComfyUI na porta {PORT} (PID {pid}: {info})...\n")
+            subprocess.run(["taskkill","/F","/T","/PID",str(pid)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
         for _ in range(25):
-            if not self._port_open(): break
+            if not self._port_open():
+                break
             time.sleep(0.2)
+        port_free = not self._port_open()
+        if log_steps:
+            if port_free:
+                self.log(f"[Desconectar] Porta {PORT} livre confirmada.\n")
+            else:
+                self.log(f"[Desconectar] ERRO: porta {PORT} continua ocupada apos o desligamento (PIDs em LISTENING: {self._port_pids()}). Nenhuma aba foi fechada.\n")
         self.set_status(False)
+        return port_free
 
     def _stream_output(self, proc):
         try:
@@ -215,7 +323,11 @@ class ComfyLauncherApp:
         self.log("[Launcher] Processo do servidor encerrado.\n")
 
     def _start_process(self, open_tab=False):
-        self._kill_existing()
+        port_free = self._kill_existing()
+        if not port_free:
+            self.log(f"[Launcher] ERRO: inicio abortado, porta {PORT} ocupada por processo nao-ComfyUI; nao vou iniciar o servidor nem abrir aba. Feche o processo manualmente.\n")
+            self.set_status(False)
+            return
         self.log("[Launcher] Iniciando ComfyUI Server...\n")
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
@@ -231,7 +343,7 @@ class ComfyLauncherApp:
             creationflags=0x08000000
         )
         threading.Thread(target=self._stream_output, args=(self.proc,), daemon=True).start()
-        for _ in range(45):
+        for _ in range(START_TIMEOUT_S):
             if self._port_open():
                 self.set_status(True)
                 self.log(f"[Launcher] Servidor online em {URL}\n")
@@ -240,7 +352,7 @@ class ComfyLauncherApp:
                     webbrowser.open_new_tab(URL)
                 return
             time.sleep(1)
-        self.log("[Launcher] Aviso: tempo limite aguardando porta 8188.\n")
+        self.log(f"[Launcher] ERRO: porta {PORT} nao respondeu em {START_TIMEOUT_S}s; servidor pode ter falhado ao subir (ver log acima).\n")
 
     def _run_guarded(self, fn):
         now = time.monotonic()
@@ -256,23 +368,24 @@ class ComfyLauncherApp:
         threading.Thread(target=self._start_process, args=(True,), daemon=True).start()
 
     def cmd_atualizar(self):
-        self.log("[Atualizar] Validando sintaxe do nodes.py...\n")
+        self.log("[Validar] Validando sintaxe do nodes.py...\n")
         try:
             py_compile.compile(NODES_PY, doraise=True)
-            self.log("[Atualizar] OK! Codigo validado sem necessidade de reconexao.\n")
+            self.log("[Validar] OK! Codigo validado sem necessidade de reconexao.\n")
         except Exception as e:
-            self.log(f"[Atualizar] ERRO de sintaxe: {e}\n")
+            self.log(f"[Validar] ERRO de sintaxe: {e}\n")
 
     def cmd_reiniciar(self):
         threading.Thread(target=self._start_process, args=(False,), daemon=True).start()
 
     def cmd_desconectar(self):
         def _disc():
-            self.log("[Desconectar] Desligando servidor e fechando aba ComfyUI...\n")
-            self._kill_existing()
-            ps = "$ws = New-Object -ComObject WScript.Shell; if ($ws.AppActivate('ComfyUI')) { Start-Sleep -Milliseconds 250; $ws.SendKeys('^w') }"
-            subprocess.run(["powershell", "-NoProfile", "-Command", ps], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
-            self.log("[Desconectar] Servidor desligado.\n")
+            self.log("[Desconectar] Inicio: desligando apenas o servidor (nenhuma aba/janela do Chrome sera fechada)...\n")
+            port_free = self._kill_existing(log_steps=True)
+            if port_free:
+                self.log(f"[Desconectar] Fim: servidor desligado e porta {PORT} livre.\n")
+            else:
+                self.log("[Desconectar] Fim com erro: desligamento nao confirmado (ver erro acima); nenhuma aba foi fechada.\n")
         threading.Thread(target=_disc, daemon=True).start()
 
     def on_close(self):
