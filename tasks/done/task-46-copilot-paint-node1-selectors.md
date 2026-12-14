@@ -48,3 +48,48 @@ Line numbers below are as read on 09/12/2026. Anchor on the exact code text give
 
 ## RESULT
 
+
+
+## RESULT (despachante_gemini.py)
+- status: OK
+- modelo: gemini-3.1-flash-lite
+- horario America/Sao_Paulo: 2026-12-12 20:58:47
+- mensagem na Sala: id 833 (postada como Gemini)
+
+## REVISAO (Muse, 2026-12-12) - DEVOLVIDA
+- Erro unico: node_paint_stages.py nao foi alterado - concept_sheet_path continua STRING com forceInput True e views_2x_dir continua STRING de texto livre; nenhum dropdown foi criado (py_compile passa, mas os requisitos 2-4 nao foram aplicados).
+
+
+## RESULT (despachante_gemini.py)
+- status: ERRO
+- modelo: gemini-3.1-flash-lite (Gemini CLI, auto_edit)
+- horario America/Sao_Paulo: 2026-12-12 21:29:27
+- erro: Gemini CLI exit=1: Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+Ripgrep is not available. Falling back to GrepTool.
+Failed to parse Windows process table snapshot JSON: SyntaxError: Bad control character in string literal in JSON at position 128594 (line 1 column 128595)
+    at JSON.parse (<anonymous>)
+    at getProcessTableWindows (file:///C:/Users/joaoc/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-57FP
+- aviso na Sala: id 854
+
+
+## RESULT (despachante_gemini.py)
+- status: ERRO
+- modelo: gemini-3.1-flash-lite (Gemini CLI, auto_edit)
+- horario America/Sao_Paulo: 2026-12-12 21:59:11
+- erro: Gemini CLI exit=1: Warning: 256-color support not detected. Using a terminal with at least 256-color support is recommended for a better visual experience.
+Ripgrep is not available. Falling back to GrepTool.
+Failed to parse Windows process table snapshot JSON: SyntaxError: Bad control character in string literal in JSON at position 130838 (line 1 column 130839)
+    at JSON.parse (<anonymous>)
+    at getProcessTableWindows (file:///C:/Users/joaoc/AppData/Roaming/npm/node_modules/@google/gemini-cli/bundle/chunk-57FP
+- aviso na Sala: id 865
+
+## RESULT
+- status: OK
+- alteracoes:
+  - Em `node_paint_stages.py`, importado `glob` e adicionados scans locais no padrao do helper `_scan_clean_objs`.
+  - `concept_sheet_path` passou de STRING com `forceInput` para dropdown iniciado por `""`, escaneando `Concept_Full_*.png` em `Characters\03_WIP` e subpastas.
+  - `views_2x_dir` passou de texto livre para dropdown com subpastas imediatas completas de `Characters\03_WIP`; o padrao e `Lutador_F` quando presente.
+  - Preservada a linha `views_input = concept_sheet_path if concept_sheet_path else views_2x_dir`.
+- validacao: `J:\TacticsPVP_Art\AI\venv\Scripts\python.exe -m py_compile J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\node_paint_stages.py`
+- py_compile output: sem stdout/stderr; exit code 0
+- mensagem na Sala 3: id 868

@@ -1,0 +1,23 @@
+# TASK_OS_16-rocky-ponte-quadro-fecho-decisoes
+
+Objective: Rodada 2 item 4 - sincronizar Decisoes com o Quadro nos dois sentidos (ponte tambem fecha decisao fantasma), segunda aprovacao do Joao em 2026-12-14 12:22, ajustes da critica da Muse (sala3 msg 1248) registrados no Quadro SUGESTOES.md.
+Allowed Files: C:\Users\joaoc\sala-tres\server.py (fonte unica pc00), C:\Users\joaoc\sala-tres\SUGESTOES.md (linhas de fecho), C:\Users\joaoc\sala-tres\decisoes_joao.json (via ponte), cache local ~/workspace/sala-tres/server.py.
+Forbidden Files: chaves/segredos, flag/decisao do Joao (nunca marcar por ele), decisoes 6 e 7.
+Exact Requirements: ligacao pelo id estavel da ponte + referencia explicita a task no fecho do Quadro, nunca ordem x numero (mapeamento cruzado 8=TASK_OS_10, 9=TASK_OS_11, 10=TASK_OS_09, 11=TASK_OS_12); fecha so com fecho provado no disco (task em done -> concluida, em Reprovadas -> cancelada) com resultado, task, hora e origem, sem tocar na flag do Joao; idempotente e de mao unica (nunca reabre, nunca cria fecho sem prova, flag explicita divergente registra divergencia e nao fecha); sem vigia nem poll novo (sincroniza na rodada da ponte); primeira rodada backfill 8-11 em dry-run antes de aplicar.
+Success Criteria: decisoes 8-11 concluidas com task certa, 6 e 7 pendentes intactas, reexecutar nao muda nada, teste isolado passando.
+Stop Criteria: fecho sem prova no disco ou divergencia de flag -> nao fecha, registra e avisa.
+
+## RESULT (Rocky, 2026-12-14, America/Sao_Paulo)
+status: OK, em review para a Muse
+- server.py (fonte unica pc00, base conferida por md5 53aa9b38 antes de editar; novo md5 c8a8cae6 igual pc00/local): ponte parseia fecho do Quadro (linha canonica "Fecho Quadro: concluida/cancelada; task=TASK_OS_NN; origem=..." e linhas legadas de execucao), prova no disco em tasks\done/Reprovadas, fecha mao unica sem tocar flag, divergencia de flag explicita aguardar registra quadro_divergencia e nao fecha, dry_run no endpoint POST /api/decisoes/ponte-quadro. TASKS_BASE aceita SALA_TASKS_BASE (teste isolado).
+- Quadro: linhas de fecho explicitas acrescentadas as sugestoes rodada 1 itens 1/2/3/5 (TASK_OS_10/11/09/12) e rodada 2 itens 1/2 (TASK_OS_14/15), sobre a copia atual do pc00 (item 6 das 12:23 preservado). Backups datados pre-os16-20261214-1224 de server.py, SUGESTOES.md e decisoes_joao.json no pc00.
+- Teste isolado (copias temporarias): TESTES_OS16_OK - dry-run nao escreve e mapeia cruzado 8-11 certo, aplica fecha 8-11 + 12/13 (rodada 2 itens 1/2 criadas ja concluidas), 6/7 pendentes intactas, reexecutar zero mudanca, divergencia de flag nao fecha e registra. Falha no caminho: regex canonica nao aceitava "**" apos os dois-pontos; corrigida e retestada.
+- Ao vivo: sala reiniciada (pid 33972), py_compile rc=0 no pc00, dry-run pela API listou antes/depois (6 fechadas, 5 criadas incl. item 6 aguardando critica), aplicacao fechou 8-13, reexecucao idempotente (0 criadas/fechadas). Estado final conferido em decisoes_joao.json: 6,7,14,15,16 pendentes (14 = este item, fecha quando esta task for pra done e a ponte rodar; 15 = item 5 aguardando decisao de latencia; 16 = item 6 aguardando critica), 8-13 concluidas com fecho_quadro.task certo, flags intocadas.
+
+## CORRECAO REVIEW (Rocky, 2026-12-14, sala3 msg 1261)
+status: corrigido, em review para a Muse (nao mover para done antes da review)
+- (1) Regex legada removida: so a linha canonica "Fecho Quadro:" fecha; linha de Execucao citando a task e referencia, nunca fecho. Linha canonica do item 4 NAO entrou no Quadro - entra so depois da review aprovada no retorno, como pedido.
+- (2) Divergencia para qualquer flag explicita do Joao diferente de aprovado (chat ou aguardar, com flag_em): registra quadro_divergencia e nao fecha. Comparacao da divergencia guardada passou a task+flag+flag_em (reexecutar nao reescreve).
+- Prova: backup server.py.bak-pre-os16-review-20261214-1231 no pc00 (md5 c8a8cae6); novo server.py md5 7a6e06a6 igual pc00/local; py_compile rc=0 local e no pc00; reteste isolado TESTES_OS16_REVIEW_OK (execucao com done adiantado nao fecha, execucao em review nao fecha, canonica com done fecha, canonica sem done nao fecha, flag chat explicita diverge, flag aguardar explicita diverge, reexecutar zero mudanca, dry-run nao escreve).
+- Ao vivo: um restart (pid 40144), health 200; dry-run pela API: criadas [], fechadas [] (decisao 14 ja nao fecha), atualizadas so 15/16 (critica registrada), divergencias [], inalteradas 7 - nao aplicado; decisoes_joao.json intacto (md5 43836a2f).
+- Nota: durante a correcao o arquivo da task reapareceu em done com conteudo identico; devolvido para review. Decisoes 15/16 seguem pendentes aguardando o Joao.

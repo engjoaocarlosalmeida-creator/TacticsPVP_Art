@@ -52,3 +52,9 @@ Line numbers below are as read on 09/12/2026. Anchor on the exact code text give
 - On a 429, wait the retry delay or 30 seconds and resume from the last completed step, after checking the disk.
 
 ## RESULT
+
+- Removidos os três blocos `addWidget("button", ...)` de `inspect_export_btn.js`; removidas as ações de carregar visor, inspeção no Blender e exportação manual.
+- Mantido o parsing `GLB:` de `onExecuted` e adicionada a execução automática sequencial de `/tactics/stage_preview_3d` e `/tactics/export_final_3d` após o parsing.
+- Mantidos o push do resultado ao nó `SaveGLB`, o `setDirtyCanvas`, o alert de exportação e o `setSize(this.computeSize())`.
+- Validação: `node --check "J:\TacticsPVP_Art\AI\ComfyUI\custom_nodes\TacticsPVP_BlenderPipeline\web\inspect_export_btn.js"` passou com exit code 0 e nenhuma saída.
+- Sala3: mensagem id 864.

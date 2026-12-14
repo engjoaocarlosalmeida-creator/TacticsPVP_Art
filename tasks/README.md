@@ -25,3 +25,6 @@ You are the executor, not the architect. Do NOT diagnose, do NOT decide, do NOT 
 - This folder: the queue. Only files here are to be executed.
 - `review\`: tasks waiting for Muse's review. Do NOT execute, do NOT move to `done`.
 - `done\`: tasks already reviewed and approved. Do NOT re-run.
+
+## Fonte da verdade (2026-12-14, TASK_OS_C_17)
+As pastas de estado (rascunho/aprovadas/review/done/falhou/canceladas/Reprovadas) sao a verdade unica das tasks. O SQLite tasks_db foi arquivado em J:\TacticsPVP_Art\tasks_db-arquivado-20261214.zip e removido do caminho ativo; nao recriar ledger sem decisao do Joao.
