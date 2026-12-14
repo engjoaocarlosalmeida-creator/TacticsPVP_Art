@@ -39,3 +39,43 @@ _obsoletos/
 *.glb.falso 
 .env 
 .env.* 
+
+# Segredos (nunca versionar)
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+credentials*.json
+*secret*.json
+
+# Gerados, lixo e bancos locais
+$null
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+*.temp
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Gigantes e binarios brutos (arquivos ja rastreados nao sao afetados)
+*.blend
+*.fbx
+*.exe
+*.dll
+*.mp4
+*.mov
+*.psd
+*.kra
+*.obj
+*.stl
+*.ply
+*.npz
+*.npy
+*.exr
+*.hdr
+*.tif
+*.tiff
