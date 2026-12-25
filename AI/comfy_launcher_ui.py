@@ -332,7 +332,7 @@ class ComfyLauncherApp:
         env = os.environ.copy()
         env["PYTHONUNBUFFERED"] = "1"
         self.proc = subprocess.Popen(
-            [PYTHON_EXE, "-u", "main.py", "--listen", "127.0.0.1", "--port", str(PORT)],
+            [PYTHON_EXE, "-u", "main.py", "--listen", "127.0.0.1,100.104.234.12", "--port", str(PORT)],
             cwd=COMFY_DIR,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
